@@ -1,0 +1,53 @@
+  /* Create actions for common menu and tool bar items */
+  Action openAction = new AbstractAction("", new ImageIcon(openUrl))
+  {
+    public void actionPerformed(ActionEvent evt)
+    {
+      JFileChooser jfc = new JFileChooser();
+
+      int approve = jfc.showOpenDialog(~name~.this);
+
+      if (approve == JFileChooser.APPROVE_OPTION)
+      {
+        java.io.File file = jfc.getSelectedFile();
+
+        if (file != null)
+        {
+          /* Your code here */
+        }
+      }
+    }
+  };
+
+  Action saveAction = new AbstractAction("", new ImageIcon(saveUrl))
+  {
+    public void actionPerformed(ActionEvent evt)
+    {
+      JFileChooser jfc = new JFileChooser();
+
+      int approve = jfc.showSaveDialog(~name~.this);
+
+      if (approve == JFileChooser.APPROVE_OPTION)
+      {
+        java.io.File file = jfc.getSelectedFile();
+
+        if (file != null)
+        {
+          /* Your code here */
+        }
+      }
+    }
+  };
+    
+  Action aboutAction = new AbstractAction("", new ImageIcon(aboutUrl))
+  {
+    public void actionPerformed(ActionEvent evt)
+    {
+      JOptionPane
+          .showMessageDialog(
+              ~name~.this,
+              "<html><center>~name~<br>&lt;Author Name&gt;<br>Copyright © 20XX-20XX</center></html>",
+              "About ~name~", JOptionPane.INFORMATION_MESSAGE);
+    }
+  };
+

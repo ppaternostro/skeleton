@@ -1,0 +1,33 @@
+  URL openUrl = null;
+  URL saveUrl = null;
+  URL aboutUrl = null;
+  URL exitUrl = null;
+
+  if (ac != null)
+  {
+   /* 
+    * The applet name used in the getApplet() method call
+    * must  match the 'name' attribute of the 'applet' tag.
+    */
+   Applet applet = ac.getApplet("~name~");
+   URL codeBase = applet.getCodeBase();
+   
+   try
+   {
+    openUrl = new URL(codeBase + "/images/open.gif");
+    saveUrl = new URL(codeBase + "/images/save.gif");
+    aboutUrl = new URL(codeBase + "/images/about.gif");
+    exitUrl = new URL(codeBase + "/images/exit.gif");
+   }
+   catch(MalformedURLException mue)
+   {
+   }
+  }
+  else
+  {
+   openUrl = ClassLoader.getSystemResource("images/open.gif");
+   saveUrl = ClassLoader.getSystemResource("images/save.gif");
+   aboutUrl = ClassLoader.getSystemResource("images/about.gif");
+   exitUrl = ClassLoader.getSystemResource("images/exit.gif");
+  }
+

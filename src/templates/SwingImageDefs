@@ -1,0 +1,5 @@
+  URL openUrl = ClassLoader.getSystemResource("images/open.gif");
+  URL saveUrl = ClassLoader.getSystemResource("images/save.gif");
+  URL aboutUrl = ClassLoader.getSystemResource("images/about.gif");
+  URL exitUrl = ClassLoader.getSystemResource("images/exit.gif");
+

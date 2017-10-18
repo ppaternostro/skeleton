@@ -1,0 +1,16 @@
+  URL openUrl = null;
+  URL saveUrl = null;
+  URL aboutUrl = null;
+
+  try
+  {
+   URL codeBase = getCodeBase();
+   
+   openUrl = new URL(codeBase + "/images/open.gif");
+   saveUrl = new URL(codeBase + "/images/save.gif");
+   aboutUrl = new URL(codeBase + "/images/about.gif");
+  }
+  catch(MalformedURLException mue)
+  {
+  }
+

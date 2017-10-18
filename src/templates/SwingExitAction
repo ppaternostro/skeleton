@@ -1,0 +1,8 @@
+  Action exitAction = new AbstractAction("", new ImageIcon(exitUrl))
+  {
+    public void actionPerformed(ActionEvent evt)
+    {
+      dispatchEvent(new WindowEvent(~name~.this,
+          WindowEvent.WINDOW_CLOSING));
+    }
+  };
