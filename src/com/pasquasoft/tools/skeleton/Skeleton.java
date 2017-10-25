@@ -1,4 +1,4 @@
-package com.pasquasoft.util.skeleton;
+package com.pasquasoft.tools.skeleton;
 
 public class Skeleton
 {

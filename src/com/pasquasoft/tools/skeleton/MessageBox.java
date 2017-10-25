@@ -1,14 +1,11 @@
-package com.pasquasoft.util.skeleton;
+package com.pasquasoft.tools.skeleton;
 
 import java.awt.Button;
 import java.awt.Dialog;
-import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.GridLayout;
 import java.awt.Label;
 import java.awt.Panel;
-import java.awt.Rectangle;
-import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -45,8 +42,7 @@ public class MessageBox extends Dialog implements ActionListener
 
     /* Add the listeners */
     ok.addActionListener(this);
-    addWindowListener(new WindowAdapter()
-    {
+    addWindowListener(new WindowAdapter() {
       public void windowClosing(WindowEvent evt)
       {
         dispose();
@@ -59,11 +55,8 @@ public class MessageBox extends Dialog implements ActionListener
     /* Make the dialog non-sizable */
     setResizable(false);
 
-    /* Get screen and window dimensions and center the window */
-    Dimension screenDim = Toolkit.getDefaultToolkit().getScreenSize();
-    Rectangle winRect = getBounds();
-    setLocation((screenDim.width - winRect.width) / 2,
-        (screenDim.height - winRect.height) / 2);
+    /* Center the dialog */
+    setLocationRelativeTo(owner);
 
     /* Set dialog visible */
     setVisible(true);
