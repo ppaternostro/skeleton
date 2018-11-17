@@ -725,29 +725,32 @@ public class SkeletonFrame extends Frame
             + newLine);
         fw.write("  Container cp = getContentPane();" + newLine);
         fw.write(newLine);
-
-        swingImageDefsTemplate = readTemplate(
-            hybrid.getState() ? "templates/SwingHybridImageDefs"
-                : "templates/SwingImageDefs");
-        swingImageDefsTemplate = hybrid.getState()
-            ? swingImageDefsTemplate.replaceAll("~name~", name)
-            : swingImageDefsTemplate;
-        swingCommonActionsTemplate = readTemplate(
-            "templates/SwingCommonActions");
-        swingCommonActionsTemplate = swingCommonActionsTemplate
-            .replaceAll("~name~", name + "Frame");
-        swingExitActionTemplate = readTemplate("templates/SwingExitAction");
-        swingExitActionTemplate = swingExitActionTemplate.replaceAll("~name~",
-            name + "Frame");
-
-        fw.write(swingImageDefsTemplate);
-        fw.write(swingCommonActionsTemplate);
-        fw.write(swingExitActionTemplate);
-
-        if (addToolBarChecked)
+        
+        if (addMenuBarChecked)
         {
-          addToolBarComponents(fw);
-          extractToolBarImages();
+          swingImageDefsTemplate = readTemplate(
+              hybrid.getState() ? "templates/SwingHybridImageDefs"
+                  : "templates/SwingImageDefs");
+          swingImageDefsTemplate = hybrid.getState()
+              ? swingImageDefsTemplate.replaceAll("~name~", name)
+              : swingImageDefsTemplate;
+          swingCommonActionsTemplate = readTemplate(
+              "templates/SwingCommonActions");
+          swingCommonActionsTemplate = swingCommonActionsTemplate
+              .replaceAll("~name~", name + "Frame");
+          swingExitActionTemplate = readTemplate("templates/SwingExitAction");
+          swingExitActionTemplate = swingExitActionTemplate.replaceAll("~name~",
+              name + "Frame");
+
+          fw.write(swingImageDefsTemplate);
+          fw.write(swingCommonActionsTemplate);
+          fw.write(swingExitActionTemplate);
+
+          if (addToolBarChecked)
+          {
+            addToolBarComponents(fw);
+            extractToolBarImages();
+          }
         }
       }
 
