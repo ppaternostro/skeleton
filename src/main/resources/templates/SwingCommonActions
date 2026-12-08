@@ -46,7 +46,7 @@
       JOptionPane
           .showMessageDialog(
               ~name~.this,
-              "<html><center>~name~<br>&lt;Author Name&gt;<br>Copyright © 20XX-20XX</center></html>",
+              "<html><center>~name~<br>&lt;Author Name&gt;<br>Copyright &copy; 20XX-20XX</center></html>",
               "About ~name~", JOptionPane.INFORMATION_MESSAGE);
     }
   };
