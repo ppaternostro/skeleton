@@ -1,7 +1,10 @@
 package com.pasquasoft.tools.skeleton;
 
+import java.awt.Component;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
@@ -28,22 +31,20 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-public class SkeletonFrame extends JFrame
-    implements ActionListener, ItemListener, DocumentListener
+public class SkeletonFrame extends JFrame implements ActionListener, ItemListener, DocumentListener
 {
   /**
    * Generated serial version UID.
    */
   private static final long serialVersionUID = 8274052989693345948L;
 
-  private static final String[] IMAGE_RESOURCES = { "images/about.gif",
-      "images/exit.gif", "images/open.gif", "images/save.gif" };
+  private static final String[] IMAGE_RESOURCES = { "images/about.gif", "images/exit.gif", "images/open.gif",
+      "images/save.gif" };
 
-  private JPanel panel1 = new JPanel();
-  private JPanel panel3 = new JPanel();
-  private JPanel panel4 = new JPanel();
-  private JPanel panel4a = new JPanel();
-  private JPanel panel5 = new JPanel();
+  private JPanel componentTypePanel = new JPanel();
+  private JPanel programTypePanel = new JPanel();
+  private JPanel optionsPanel = new JPanel();
+  private JPanel buttonPanel = new JPanel();
 
   private JTextField fileName = new JTextField(30);
 
@@ -75,12 +76,11 @@ public class SkeletonFrame extends JFrame
     super(title);
 
     /* Set the layouts */
-    setLayout(new GridLayout(5, 1));
-    panel1.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-    panel3.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-    panel4.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-    panel4a.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-    panel5.setLayout(new FlowLayout());
+    setLayout(new GridBagLayout());
+    componentTypePanel.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 0));
+    programTypePanel.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 0));
+    optionsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 0));
+    buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 0));
 
     /* Group the check boxes */
     programType.add(console);
@@ -96,29 +96,31 @@ public class SkeletonFrame extends JFrame
     fileName.setEnabled(false);
 
     /* Add components to panels */
-    panel1.add(new JLabel("Java Source File Name:"));
-    panel1.add(fileName);
-    panel1.add(open);
-    panel3.add(new JLabel("Component Type:"));
-    panel3.add(awt);
-    panel3.add(swingComponent);
-    panel4.add(new JLabel("Program Type:"));
-    panel4.add(console);
-    panel4.add(gui);
-    panel4a.add(new JLabel("Miscellaneous Options:"));
-    panel4a.add(guiMenuBar);
-    panel4a.add(guiToolBar);
-    panel4a.add(guiStatusBar);
-    panel5.add(generate);
-    panel5.add(close);
-    panel5.add(about);
+    componentTypePanel.add(awt);
+    componentTypePanel.add(swingComponent);
+    programTypePanel.add(console);
+    programTypePanel.add(gui);
+    optionsPanel.add(guiMenuBar);
+    optionsPanel.add(guiToolBar);
+    optionsPanel.add(guiStatusBar);
+    buttonPanel.add(generate);
+    buttonPanel.add(close);
+    buttonPanel.add(about);
 
-    /* Add panels to frame */
-    add(panel1);
-    add(panel3);
-    add(panel4);
-    add(panel4a);
-    add(panel5);
+    /* Add components to the frame */
+    addGridComponent(new JLabel("Java Source File Name:"), 0, 0, 1, 0.0, 1.0, GridBagConstraints.NONE,
+        GridBagConstraints.WEST);
+    addGridComponent(fileName, 1, 0, 1, 1.0, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+    addGridComponent(open, 2, 0, 1, 0.0, 1.0, GridBagConstraints.NONE, GridBagConstraints.WEST);
+    addGridComponent(new JLabel("Component Type:"), 0, 1, 1, 0.0, 1.0, GridBagConstraints.NONE,
+        GridBagConstraints.WEST);
+    addGridComponent(componentTypePanel, 1, 1, 1, 0.0, 1.0, GridBagConstraints.NONE, GridBagConstraints.WEST);
+    addGridComponent(new JLabel("Program Type:"), 0, 2, 1, 0.0, 1.0, GridBagConstraints.NONE, GridBagConstraints.WEST);
+    addGridComponent(programTypePanel, 1, 2, 1, 0.0, 1.0, GridBagConstraints.NONE, GridBagConstraints.WEST);
+    addGridComponent(new JLabel("Miscellaneous Options:"), 0, 3, 1, 0.0, 1.0, GridBagConstraints.NONE,
+        GridBagConstraints.WEST);
+    addGridComponent(optionsPanel, 1, 3, 1, 0.0, 1.0, GridBagConstraints.NONE, GridBagConstraints.WEST);
+    addGridComponent(buttonPanel, 0, 4, 3, 0.0, 1.0, GridBagConstraints.NONE, GridBagConstraints.CENTER);
 
     /* Add the listeners */
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -137,15 +139,37 @@ public class SkeletonFrame extends JFrame
     /* Size the frame */
     pack();
 
+    /* Prevent the frame from being resized smaller than its contents */
+    setMinimumSize(getSize());
+
     /* Center the frame */
     setLocationRelativeTo(null);
 
-    setResizable(false);
+    /* Allow the frame to be resized and maximized */
+    setResizable(true);
 
     /* Set frame visible */
     setVisible(true);
   }
 
+  private void addGridComponent(Component component, int gridx, int gridy, int gridwidth, double weightx,
+      double weighty, int fill, int anchor)
+  {
+    GridBagConstraints constraints = new GridBagConstraints();
+
+    constraints.gridx = gridx;
+    constraints.gridy = gridy;
+    constraints.gridwidth = gridwidth;
+    constraints.weightx = weightx;
+    constraints.weighty = weighty;
+    constraints.fill = fill;
+    constraints.anchor = anchor;
+    constraints.insets = new Insets(3, 3, 3, 3);
+
+    add(component, constraints);
+  }
+
+  @Override
   public void itemStateChanged(ItemEvent evt)
   {
     Object obj = evt.getSource();
@@ -228,16 +252,19 @@ public class SkeletonFrame extends JFrame
     }
   }
 
+  @Override
   public void insertUpdate(DocumentEvent evt)
   {
     updateGenerateButton();
   }
 
+  @Override
   public void removeUpdate(DocumentEvent evt)
   {
     updateGenerateButton();
   }
 
+  @Override
   public void changedUpdate(DocumentEvent evt)
   {
     updateGenerateButton();
@@ -248,6 +275,7 @@ public class SkeletonFrame extends JFrame
     generate.setEnabled(fileName.getText().length() > 0);
   }
 
+  @Override
   public void actionPerformed(ActionEvent evt)
   {
     FileWriter javaClassFile = null;
@@ -258,8 +286,7 @@ public class SkeletonFrame extends JFrame
       JFileChooser chooser = new JFileChooser();
 
       chooser.setAcceptAllFileFilterUsed(false);
-      chooser.setFileFilter(new FileNameExtensionFilter("Java Source Files",
-          "java"));
+      chooser.setFileFilter(new FileNameExtensionFilter("Java Source Files", "java"));
 
       if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION)
       {
@@ -267,7 +294,9 @@ public class SkeletonFrame extends JFrame
         String path = selectedFile.getAbsolutePath();
 
         if (!path.endsWith(".java"))
+        {
           path += ".java";
+        }
 
         fileName.setText(path);
       }
@@ -281,7 +310,9 @@ public class SkeletonFrame extends JFrame
 
       /* Ensure the file has a .java extension */
       if (!strFileName.endsWith(".java"))
+      {
         strFileName += ".java";
+      }
 
       /* Check if file exists */
       try
@@ -328,11 +359,13 @@ public class SkeletonFrame extends JFrame
 
         /* Determine what program type to generate */
         if (console.isSelected())
-          bCreated = generateConsoleApp(javaClassFile,
-              strFileName.substring(fileOffset, extOffset));
+        {
+          bCreated = generateConsoleApp(javaClassFile, strFileName.substring(fileOffset, extOffset));
+        }
         else if (gui.isSelected())
-          bCreated = generateGui(javaClassFile,
-              strFileName.substring(fileOffset, extOffset));
+        {
+          bCreated = generateGui(javaClassFile, strFileName.substring(fileOffset, extOffset));
+        }
       }
       catch (Throwable th)
       {
@@ -357,14 +390,15 @@ public class SkeletonFrame extends JFrame
         if (bCreated)
         {
           String message[] = new String[1];
-          message[0] = "Java source file " + strFileName
-              + " was successfully created!";
+          message[0] = "Java source file " + strFileName + " was successfully created!";
           new MessageBox(this, "Skeleton", message);
         }
       }
     }
     else if (obj == close)
+    {
       dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
+    }
     else if (obj == about)
     {
       String message[] = new String[2];
@@ -381,10 +415,9 @@ public class SkeletonFrame extends JFrame
     try
     {
       fw.write("public class " + name + newLine + "{" + newLine);
-      fw.write(" public static void main(String args[])" + newLine + " {"
-          + newLine + "  new " + name + "();" + newLine + " }" + newLine);
-      fw.write(newLine + " public " + name + "()" + newLine + " {" + newLine
+      fw.write(" public static void main(String args[])" + newLine + " {" + newLine + "  new " + name + "();" + newLine
           + " }" + newLine);
+      fw.write(newLine + " public " + name + "()" + newLine + " {" + newLine + " }" + newLine);
       fw.write("}" + newLine);
     }
     catch (IOException ioe)
@@ -424,14 +457,22 @@ public class SkeletonFrame extends JFrame
       fw.write("}" + newLine);
 
       if (swing)
+      {
         fw.write(newLine + "class " + name + "Frame extends JFrame ");
+      }
       else
+      {
         fw.write(newLine + "class " + name + "Frame extends Frame ");
+      }
 
       if (addMenuBarChecked)
+      {
         fw.write("implements ActionListener {" + newLine);
+      }
       else
+      {
         fw.write("{" + newLine);
+      }
 
       if (addMenuBarChecked)
       {
@@ -455,22 +496,17 @@ public class SkeletonFrame extends JFrame
 
       if (swing)
       {
-        fw.write(newLine
-            + "  /* Components should be added to the container's content pane */"
-            + newLine);
+        fw.write(newLine + "  /* Components should be added to the container's content pane */" + newLine);
         fw.write("  Container cp = getContentPane();" + newLine);
         fw.write(newLine);
 
         if (addMenuBarChecked)
         {
           swingImageDefsTemplate = readTemplate("templates/SwingImageDefs");
-          swingCommonActionsTemplate = readTemplate(
-              "templates/SwingCommonActions");
-          swingCommonActionsTemplate = swingCommonActionsTemplate
-              .replaceAll("~name~", name + "Frame");
+          swingCommonActionsTemplate = readTemplate("templates/SwingCommonActions");
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~name~", name + "Frame");
           swingExitActionTemplate = readTemplate("templates/SwingExitAction");
-          swingExitActionTemplate = swingExitActionTemplate.replaceAll("~name~",
-              name + "Frame");
+          swingExitActionTemplate = swingExitActionTemplate.replaceAll("~name~", name + "Frame");
 
           fw.write(swingImageDefsTemplate);
           fw.write(swingCommonActionsTemplate);
@@ -485,10 +521,14 @@ public class SkeletonFrame extends JFrame
       }
 
       if (addMenuBarChecked)
+      {
         addMenuComponents(fw);
+      }
 
       if (addMenuBarChecked)
+      {
         addActionListeners(fw);
+      }
 
       fw.write(newLine + "  /* Add the window listener */" + newLine);
       fw.write("  addWindowListener(new WindowAdapter() {" + newLine);
@@ -498,19 +538,18 @@ public class SkeletonFrame extends JFrame
       fw.write(newLine + "  /* Size the frame */" + newLine);
       fw.write("  setSize(400,400);" + newLine);
       fw.write(newLine + "  /* Center the frame */" + newLine);
-      fw.write(
-          "  Dimension screenDim = Toolkit.getDefaultToolkit().getScreenSize();"
-              + newLine);
+      fw.write("  Dimension screenDim = Toolkit.getDefaultToolkit().getScreenSize();" + newLine);
       fw.write("  Rectangle frameDim = getBounds();" + newLine);
       fw.write(
-          "  setLocation((screenDim.width - frameDim.width) / 2,(screenDim.height - frameDim.height) / 2);"
-              + newLine);
+          "  setLocation((screenDim.width - frameDim.width) / 2,(screenDim.height - frameDim.height) / 2);" + newLine);
       fw.write(newLine + "  /* Show the frame */" + newLine);
       fw.write("  setVisible(true);" + newLine);
       fw.write(" }" + newLine);
 
       if (addMenuBarChecked)
+      {
         addActionPerformed(fw);
+      }
 
       fw.write("}" + newLine);
     }
@@ -529,22 +568,14 @@ public class SkeletonFrame extends JFrame
   public void addLookAndFeelCode(FileWriter fw) throws IOException
   {
     fw.write(newLine);
-    fw.write(
-        "  UIManager.LookAndFeelInfo[] installedLooks = UIManager .getInstalledLookAndFeels();"
-            + newLine);
-    fw.write(
-        "  looks = new JRadioButtonMenuItem[installedLooks.length];" + newLine);
+    fw.write("  UIManager.LookAndFeelInfo[] installedLooks = UIManager .getInstalledLookAndFeels();" + newLine);
+    fw.write("  looks = new JRadioButtonMenuItem[installedLooks.length];" + newLine);
     fw.write(newLine);
-    fw.write("  String defaultLaf = UIManager.getLookAndFeel().getName();"
-        + newLine);
+    fw.write("  String defaultLaf = UIManager.getLookAndFeel().getName();" + newLine);
     fw.write(newLine);
     fw.write("  /*" + newLine);
-    fw.write(
-        "   * Create menu items, add action listener, set the action command to the"
-            + newLine);
-    fw.write(
-        "   * Look and Feel class name, set selected menu item, and add to Look and"
-            + newLine);
+    fw.write("   * Create menu items, add action listener, set the action command to the" + newLine);
+    fw.write("   * Look and Feel class name, set selected menu item, and add to Look and" + newLine);
     fw.write("   * Feel menu and group." + newLine);
     fw.write("   */" + newLine);
     fw.write("  for (int i = 0; i < looks.length; i++)" + newLine);
@@ -553,8 +584,7 @@ public class SkeletonFrame extends JFrame
     fw.write(newLine);
     fw.write("   looks[i] = new JRadioButtonMenuItem(installedLaf);" + newLine);
     fw.write("   looks[i].addActionListener(this);" + newLine);
-    fw.write("   looks[i].setActionCommand(installedLooks[i].getClassName());"
-        + newLine);
+    fw.write("   looks[i].setActionCommand(installedLooks[i].getClassName());" + newLine);
     fw.write(newLine);
     fw.write("   if (installedLaf.equals(defaultLaf))" + newLine);
     fw.write("    looks[i].setSelected(true);" + newLine);
@@ -589,8 +619,7 @@ public class SkeletonFrame extends JFrame
     if (guiToolBar.isSelected())
     {
       fw.write("  tool.addActionListener(this);" + newLine);
-      fw.write(newLine + "  /* Set the state of the Tool bar menu item */"
-          + newLine);
+      fw.write(newLine + "  /* Set the state of the Tool bar menu item */" + newLine);
       fw.write("  tool.setState(true);" + newLine);
     }
   }
@@ -599,8 +628,7 @@ public class SkeletonFrame extends JFrame
   {
     boolean swing = swingComponent.isSelected();
 
-    fw.write(
-        newLine + " public void actionPerformed(ActionEvent evt) {" + newLine);
+    fw.write(newLine + " public void actionPerformed(ActionEvent evt) {" + newLine);
     fw.write("  Object obj = evt.getSource();" + newLine);
     fw.write(newLine + "  if (obj == editCut);" + newLine);
     fw.write("  else if (obj == editCopy);" + newLine);
@@ -650,11 +678,8 @@ public class SkeletonFrame extends JFrame
     {
       fw.write("  else if (obj == fileOpen || obj == fileSave)" + newLine);
       fw.write("  {" + newLine);
-      fw.write(
-          "   FileDialog fd = new FileDialog(this,obj == fileOpen ? \"Open\" : \"Save\","
-              + newLine);
-      fw.write("    obj == fileOpen ? FileDialog.LOAD : FileDialog.SAVE);"
-          + newLine);
+      fw.write("   FileDialog fd = new FileDialog(this,obj == fileOpen ? \"Open\" : \"Save\"," + newLine);
+      fw.write("    obj == fileOpen ? FileDialog.LOAD : FileDialog.SAVE);" + newLine);
 
       fw.write(newLine + "   fd.setVisible(true);" + newLine);
 
@@ -666,9 +691,7 @@ public class SkeletonFrame extends JFrame
       fw.write("  }" + newLine);
       fw.write("  else if (obj == fileExit)" + newLine);
       fw.write("  {" + newLine);
-      fw.write(
-          "    dispatchEvent(new WindowEvent(this,WindowEvent.WINDOW_CLOSING));"
-              + newLine);
+      fw.write("    dispatchEvent(new WindowEvent(this,WindowEvent.WINDOW_CLOSING));" + newLine);
       fw.write("  }" + newLine);
       fw.write("  else if (obj == helpAbout)" + newLine);
       fw.write("  {" + newLine);
@@ -684,21 +707,16 @@ public class SkeletonFrame extends JFrame
       fw.write("   try" + newLine);
       fw.write("   {" + newLine);
       fw.write("    /*" + newLine);
-      fw.write(
-          "     * The radio button menu item's action command is set to the"
-              + newLine);
+      fw.write("     * The radio button menu item's action command is set to the" + newLine);
       fw.write("     * associated Look and Feel class name." + newLine);
       fw.write("     */" + newLine);
-      fw.write(
-          "    UIManager.setLookAndFeel(((AbstractButton) obj).getActionCommand());"
-              + newLine);
+      fw.write("    UIManager.setLookAndFeel(((AbstractButton) obj).getActionCommand());" + newLine);
       fw.write("    SwingUtilities.updateComponentTreeUI(this);" + newLine);
       fw.write("   }" + newLine);
       fw.write("   catch (final Throwable th)" + newLine);
       fw.write("   {" + newLine);
       fw.write(
-          "    JOptionPane.showMessageDialog(this, th.getMessage(), \"Error\", JOptionPane.ERROR_MESSAGE);"
-              + newLine);
+          "    JOptionPane.showMessageDialog(this, th.getMessage(), \"Error\", JOptionPane.ERROR_MESSAGE);" + newLine);
       fw.write("   }" + newLine);
       fw.write("  }" + newLine);
     }
@@ -772,18 +790,14 @@ public class SkeletonFrame extends JFrame
     fw.write(" private Menu edit = new Menu(\"Edit\");" + newLine);
     fw.write(" private Menu view = new Menu(\"View\");" + newLine);
     fw.write(" private Menu help = new Menu(\"Help\");" + newLine);
-    fw.write(
-        " private MenuItem fileOpen = new MenuItem(\"Open...\");" + newLine);
-    fw.write(
-        " private MenuItem fileSave = new MenuItem(\"Save...\");" + newLine);
+    fw.write(" private MenuItem fileOpen = new MenuItem(\"Open...\");" + newLine);
+    fw.write(" private MenuItem fileSave = new MenuItem(\"Save...\");" + newLine);
     fw.write(" private MenuItem separator = new MenuItem(\"-\");" + newLine);
     fw.write(" private MenuItem fileExit = new MenuItem(\"Exit\");" + newLine);
     fw.write(" private MenuItem editCut = new MenuItem(\"Cut\");" + newLine);
     fw.write(" private MenuItem editCopy = new MenuItem(\"Copy\");" + newLine);
-    fw.write(
-        " private MenuItem editPaste = new MenuItem(\"Paste\");" + newLine);
-    fw.write(
-        " private MenuItem helpAbout = new MenuItem(\"About...\");" + newLine);
+    fw.write(" private MenuItem editPaste = new MenuItem(\"Paste\");" + newLine);
+    fw.write(" private MenuItem helpAbout = new MenuItem(\"About...\");" + newLine);
   }
 
   private void createSwingMenuComponents(FileWriter fw) throws IOException
@@ -804,29 +818,20 @@ public class SkeletonFrame extends JFrame
     fw.write(" private JMenu look = new JMenu(\"Look & Feel\");" + newLine);
     fw.write(" private JMenu help = new JMenu(\"Help\");" + newLine);
     fw.write(" private JSeparator separator = new JSeparator();" + newLine);
-    fw.write(
-        " private JMenuItem fileOpen = new JMenuItem(\"Open...\");" + newLine);
-    fw.write(
-        " private JMenuItem fileSave = new JMenuItem(\"Save...\");" + newLine);
-    fw.write(
-        " private JMenuItem fileExit = new JMenuItem(\"Exit\");" + newLine);
+    fw.write(" private JMenuItem fileOpen = new JMenuItem(\"Open...\");" + newLine);
+    fw.write(" private JMenuItem fileSave = new JMenuItem(\"Save...\");" + newLine);
+    fw.write(" private JMenuItem fileExit = new JMenuItem(\"Exit\");" + newLine);
     fw.write(" private JMenuItem editCut = new JMenuItem(\"Cut\");" + newLine);
-    fw.write(
-        " private JMenuItem editCopy = new JMenuItem(\"Copy\");" + newLine);
-    fw.write(
-        " private JMenuItem editPaste = new JMenuItem(\"Paste\");" + newLine);
-    fw.write(" private JMenuItem helpAbout = new JMenuItem(\"About...\");"
-        + newLine);
+    fw.write(" private JMenuItem editCopy = new JMenuItem(\"Copy\");" + newLine);
+    fw.write(" private JMenuItem editPaste = new JMenuItem(\"Paste\");" + newLine);
+    fw.write(" private JMenuItem helpAbout = new JMenuItem(\"About...\");" + newLine);
     fw.write(" private JRadioButtonMenuItem looks[];" + newLine);
 
     if (guiStatusBar.isSelected())
     {
-      fw.write(" private StatusBar statusBar = new StatusBar(\"Status bar\");"
-          + newLine);
+      fw.write(" private StatusBar statusBar = new StatusBar(\"Status bar\");" + newLine);
 
-      fw.write(
-          " private JCheckBoxMenuItem status = new JCheckBoxMenuItem(\"Status Bar\");"
-              + newLine);
+      fw.write(" private JCheckBoxMenuItem status = new JCheckBoxMenuItem(\"Status Bar\");" + newLine);
 
       String swingStatusBarTemplate = readTemplate("templates/SwingStatusBar");
 
@@ -835,9 +840,7 @@ public class SkeletonFrame extends JFrame
 
     if (guiToolBar.isSelected())
     {
-      fw.write(
-          " private JCheckBoxMenuItem tool = new JCheckBoxMenuItem(\"Tool Bar\");"
-              + newLine);
+      fw.write(" private JCheckBoxMenuItem tool = new JCheckBoxMenuItem(\"Tool Bar\");" + newLine);
     }
 
     fw.write(" private ButtonGroup looksGroup = new ButtonGroup();" + newLine);
@@ -915,12 +918,9 @@ public class SkeletonFrame extends JFrame
     if (swing)
     {
       fw.write(newLine + "  /*" + newLine);
-      fw.write(
-          "   * Set 'action' menu item text. This is a required" + newLine);
-      fw.write(
-          "   * 'action anomaly hack' otherwise no text will be" + newLine);
-      fw.write(
-          "   * associated with the 'action' menu items. Really!" + newLine);
+      fw.write("   * Set 'action' menu item text. This is a required" + newLine);
+      fw.write("   * 'action anomaly hack' otherwise no text will be" + newLine);
+      fw.write("   * associated with the 'action' menu items. Really!" + newLine);
       fw.write("   */" + newLine);
       fw.write("  fileOpen.setText(\"Open...\");" + newLine);
       fw.write("  fileSave.setText(\"Save...\");" + newLine);
@@ -951,19 +951,22 @@ public class SkeletonFrame extends JFrame
     File imageDir = new File(pathName, "images");
 
     if (!imageDir.exists())
+    {
       imageDir.mkdirs();
+    }
 
     for (int i = 0; i < IMAGE_RESOURCES.length; i++)
     {
-      copyImage(IMAGE_RESOURCES[i],
-          new File(pathName, IMAGE_RESOURCES[i]));
+      copyImage(IMAGE_RESOURCES[i], new File(pathName, IMAGE_RESOURCES[i]));
     }
   }
 
   private void copyImage(String resourceName, File destination)
   {
     if (destination.exists())
+    {
       return;
+    }
 
     InputStream is = null;
     OutputStream os = null;
@@ -973,7 +976,9 @@ public class SkeletonFrame extends JFrame
       is = SkeletonFrame.class.getResourceAsStream("/" + resourceName);
 
       if (is == null)
+      {
         return;
+      }
 
       os = new BufferedOutputStream(new FileOutputStream(destination));
 
