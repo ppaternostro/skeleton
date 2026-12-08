@@ -40,7 +40,6 @@ public class SkeletonFrame extends Frame
   private static final long serialVersionUID = 8274052989693345948L;
 
   private Panel panel1 = new Panel();
-  private Panel panel2 = new Panel();
   private Panel panel3 = new Panel();
   private Panel panel4 = new Panel();
   private Panel panel4a = new Panel();
@@ -51,23 +50,14 @@ public class SkeletonFrame extends Frame
   private CheckboxGroup programType = new CheckboxGroup();
   private Checkbox console = new Checkbox("Console", programType, true);
   private Checkbox gui = new Checkbox("GUI", programType, false);
-  private Checkbox applet = new Checkbox("Applet", programType, false);
-  private Checkbox hybrid = new Checkbox("Hybrid (GUI & Applet)", programType,
-      false);
 
-  private CheckboxGroup jdkVer = new CheckboxGroup();
-  private Checkbox jdk102 = new Checkbox("JDK 1.0.2", jdkVer, true);
-  private Checkbox jdk11x = new Checkbox("JDK 1.1.x", jdkVer, false);
-  private Checkbox jdk12x = new Checkbox("JDK 1.2.x", jdkVer, false);
-  private Checkbox jdk13x = new Checkbox("JDK 1.3.x", jdkVer, false);
   private Checkbox guiMenuBar = new Checkbox("Add menu bar", false);
   private Checkbox guiToolBar = new Checkbox("Add tool bar", false);
   private Checkbox guiStatusBar = new Checkbox("Add status bar", false);
 
   private CheckboxGroup componentType = new CheckboxGroup();
   private Checkbox awt = new Checkbox("AWT", componentType, true);
-  private Checkbox swing103 = new Checkbox("Swing 1.0.3", componentType, false);
-  private Checkbox swing11x = new Checkbox("Swing 1.1.x", componentType, false);
+  private Checkbox swingComponent = new Checkbox("Swing", componentType, false);
 
   private Button generate = new Button("Generate");
   private Button close = new Button(" Close  ");
@@ -85,9 +75,8 @@ public class SkeletonFrame extends Frame
     super(title);
 
     /* Set the layouts */
-    setLayout(new GridLayout(6, 1));
+    setLayout(new GridLayout(5, 1));
     panel1.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-    panel2.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
     panel3.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
     panel4.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
     panel4a.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
@@ -97,8 +86,6 @@ public class SkeletonFrame extends Frame
     guiMenuBar.setEnabled(false);
     guiToolBar.setEnabled(false);
     guiStatusBar.setEnabled(false);
-    swing103.setEnabled(false);
-    swing11x.setEnabled(false);
     generate.setEnabled(false);
     fileName.setEnabled(false);
 
@@ -106,20 +93,12 @@ public class SkeletonFrame extends Frame
     panel1.add(new Label("Java Source File Name:"));
     panel1.add(fileName);
     panel1.add(open);
-    panel2.add(new Label("JDK Version:"));
-    panel2.add(jdk102);
-    panel2.add(jdk11x);
-    panel2.add(jdk12x);
-    panel2.add(jdk13x);
     panel3.add(new Label("Component Type:"));
     panel3.add(awt);
-    panel3.add(swing103);
-    panel3.add(swing11x);
+    panel3.add(swingComponent);
     panel4.add(new Label("Program Type:"));
     panel4.add(console);
     panel4.add(gui);
-    panel4.add(applet);
-    panel4.add(hybrid);
     panel4a.add(new Label("Miscellaneous Options:"));
     panel4a.add(guiMenuBar);
     panel4a.add(guiToolBar);
@@ -130,7 +109,6 @@ public class SkeletonFrame extends Frame
 
     /* Add panels to frame */
     add(panel1);
-    add(panel2);
     add(panel3);
     add(panel4);
     add(panel4a);
@@ -150,17 +128,10 @@ public class SkeletonFrame extends Frame
     about.addActionListener(this);
     open.addActionListener(this);
     fileName.addTextListener(this);
-    jdk102.addItemListener(this);
-    jdk11x.addItemListener(this);
-    jdk12x.addItemListener(this);
-    jdk13x.addItemListener(this);
     awt.addItemListener(this);
-    swing103.addItemListener(this);
-    swing11x.addItemListener(this);
+    swingComponent.addItemListener(this);
     console.addItemListener(this);
     gui.addItemListener(this);
-    applet.addItemListener(this);
-    hybrid.addItemListener(this);
     guiMenuBar.addItemListener(this);
 
     /* Size the frame */
@@ -179,7 +150,7 @@ public class SkeletonFrame extends Frame
   {
     Object obj = evt.getSource();
 
-    if (obj == swing103 || obj == swing11x)
+    if (obj == swingComponent)
     {
       if (!console.getState())
       {
@@ -194,7 +165,7 @@ public class SkeletonFrame extends Frame
     }
     else if (obj == guiMenuBar)
     {
-      boolean swing = swing103.getState() || swing11x.getState();
+      boolean swing = swingComponent.getState();
 
       if (guiMenuBar.getState())
       {
@@ -215,7 +186,7 @@ public class SkeletonFrame extends Frame
     }
     else if (obj == awt)
     {
-      if (console.getState() || applet.getState())
+      if (console.getState())
       {
         guiMenuBar.setState(false);
         guiToolBar.setState(false);
@@ -226,34 +197,11 @@ public class SkeletonFrame extends Frame
         guiStatusBar.setEnabled(false);
       }
 
-      if (gui.getState() || hybrid.getState())
+      if (gui.getState())
       {
         guiToolBar.setState(false);
         guiStatusBar.setState(false);
 
-        guiToolBar.setEnabled(false);
-        guiStatusBar.setEnabled(false);
-      }
-    }
-    else if (obj == applet)
-    {
-      if (swing103.getState() || swing11x.getState())
-      {
-        guiMenuBar.setEnabled(true);
-
-        if (guiMenuBar.getState())
-        {
-          guiToolBar.setEnabled(true);
-          guiStatusBar.setEnabled(true);
-        }
-      }
-      else
-      {
-        guiMenuBar.setState(false);
-        guiToolBar.setState(false);
-        guiStatusBar.setState(false);
-
-        guiMenuBar.setEnabled(false);
         guiToolBar.setEnabled(false);
         guiStatusBar.setEnabled(false);
       }
@@ -268,65 +216,14 @@ public class SkeletonFrame extends Frame
       guiToolBar.setEnabled(false);
       guiStatusBar.setEnabled(false);
     }
-    else if (obj == gui || obj == hybrid)
+    else if (obj == gui)
     {
       guiMenuBar.setEnabled(true);
 
       if (guiMenuBar.getState())
       {
         guiStatusBar.setEnabled(!awt.getState());
-        guiToolBar.setEnabled(!jdk102.getState() && !awt.getState());
-      }
-    }
-    else if (obj == jdk102)
-    {
-      awt.setState(true);
-
-      swing103.setState(false);
-      swing11x.setState(false);
-      guiToolBar.setState(false);
-      guiStatusBar.setState(false);
-
-      swing103.setEnabled(false);
-      swing11x.setEnabled(false);
-      guiToolBar.setEnabled(false);
-      guiStatusBar.setEnabled(false);
-
-      if (applet.getState())
-      {
-        guiMenuBar.setState(false);
-        guiStatusBar.setState(false);
-
-        guiMenuBar.setEnabled(false);
-        guiStatusBar.setEnabled(false);
-      }
-
-      if (gui.getState())
-      {
-        guiToolBar.setState(false);
-        guiToolBar.setEnabled(false);
-      }
-    }
-    else if (obj == jdk11x)
-    {
-      if (!swing103.isEnabled())
-        swing103.setEnabled(true);
-
-      if (!swing11x.isEnabled())
-        swing11x.setEnabled(true);
-    }
-    else if (obj == jdk12x || obj == jdk13x)
-    {
-      if (swing103.isEnabled())
-        swing103.setEnabled(false);
-
-      if (!swing11x.isEnabled())
-        swing11x.setEnabled(true);
-
-      if (swing103.getState())
-      {
-        swing103.setState(false);
-        swing11x.setState(true);
+        guiToolBar.setEnabled(!awt.getState());
       }
     }
   }
@@ -417,26 +314,10 @@ public class SkeletonFrame extends Frame
         /* Determine what program type to generate */
         if (console.getState())
           bCreated = generateConsoleApp(javaClassFile,
-              strFileName.substring(fileOffset, extOffset), null);
+              strFileName.substring(fileOffset, extOffset));
         else if (gui.getState())
-          bCreated = generateHybrid(javaClassFile,
-              strFileName.substring(fileOffset, extOffset),
-              jdk102.getState() ? jdk102
-                  : (jdk11x.getState() ? jdk11x
-                      : (jdk12x.getState() ? jdk12x : jdk13x)),
-              true);
-        else if (applet.getState())
-          bCreated = generateApplet(javaClassFile,
-              strFileName.substring(fileOffset, extOffset),
-              jdk102.getState() ? jdk102
-                  : (jdk11x.getState() ? jdk11x : jdk12x));
-        else if (hybrid.getState())
-          bCreated = generateHybrid(javaClassFile,
-              strFileName.substring(fileOffset, extOffset),
-              jdk102.getState() ? jdk102
-                  : (jdk11x.getState() ? jdk11x
-                      : (jdk12x.getState() ? jdk12x : jdk13x)),
-              false);
+          bCreated = generateGui(javaClassFile,
+              strFileName.substring(fileOffset, extOffset));
       }
       catch (Throwable th)
       {
@@ -478,7 +359,7 @@ public class SkeletonFrame extends Frame
     }
   }
 
-  private boolean generateConsoleApp(FileWriter fw, String name, Object obj)
+  private boolean generateConsoleApp(FileWriter fw, String name)
   {
     boolean result = true;
 
@@ -503,177 +384,27 @@ public class SkeletonFrame extends Frame
     return result;
   }
 
-  private boolean generateApplet(FileWriter fw, String name, Object obj)
+  private boolean generateGui(FileWriter fw, String name)
   {
     boolean result = true;
-    boolean swing = swing103.getState() || swing11x.getState();
     boolean addMenuBarChecked = guiMenuBar.getState();
     boolean addToolBarChecked = guiToolBar.getState();
+    boolean swing = swingComponent.getState();
 
     try
     {
-      fw.write("import java.applet.*;" + newLine);
+      fw.write("import java.awt.event.*;" + newLine);
       fw.write("import java.awt.*;" + newLine);
 
       if (swing)
       {
         fw.write("import java.net.*;" + newLine);
-
-        if (swing103.getState())
-          fw.write("import com.sun.java.swing.*;" + newLine);
-        else
-          fw.write("import javax.swing.*;" + newLine);
-
-        if (addMenuBarChecked)
-        {
-          if (swing103.getState())
-          {
-            /*
-             * Swing 1.0.3 JFileChooser placed in the "preview" package.
-             */
-            fw.write("import com.sun.java.swing.preview.*;" + newLine);
-          }
-
-          fw.write("import java.awt.event.*;" + newLine);
-          fw.write(newLine + "public class " + name
-              + " extends JApplet implements ActionListener {" + newLine);
-        }
-        else
-          fw.write(newLine + "public class " + name + " extends JApplet {"
-              + newLine);
-      }
-      else
-        fw.write(
-            newLine + "public class " + name + " extends Applet {" + newLine);
-
-      if (addMenuBarChecked)
-      {
-        createSwingMenuComponents(fw);
-        fw.write(newLine + " public void init() {" + newLine);
-
-        fw.write(newLine
-            + "  /* Components should be added to the container's content pane */"
-            + newLine);
-        fw.write("  Container cp = getContentPane();" + newLine);
-
-        addLookAndFeelCode(fw);
-
-        fw.write(newLine);
-
-        swingImageDefsTemplate = readTemplate("templates/SwingAppletImageDefs");
-        swingCommonActionsTemplate = readTemplate(
-            "templates/SwingCommonActions");
-        swingCommonActionsTemplate = swingCommonActionsTemplate
-            .replaceAll("~name~", name);
-
-        fw.write(swingImageDefsTemplate);
-        fw.write(swingCommonActionsTemplate);
-
-        addMenuComponents(fw);
-
-        if (addToolBarChecked)
-        {
-          addToolBarComponents(fw);
-          extractToolBarImages();
-        }
-
-        addActionListeners(fw);
-        fw.write(" }" + newLine + newLine);
-      }
-      else
-        fw.write(" public void init(){}" + newLine);
-
-      fw.write(" public void start(){}" + newLine);
-      fw.write(" public void stop(){}" + newLine);
-      fw.write(" public void destroy(){}" + newLine);
-
-      if (!swing)
-        fw.write(" public void paint(Graphics g){}" + newLine);
-
-      if (addMenuBarChecked)
-        addActionPerformed(fw);
-
-      fw.write("}" + newLine);
-    }
-    catch (IOException ioe)
-    {
-      result = false;
-
-      String message[] = new String[1];
-      message[0] = "Problem encountered writing to " + name + ".java file!";
-      new MessageBox(this, "Skeleton", message);
-    }
-
-    return result;
-  }
-
-  private boolean generateHybrid(FileWriter fw, String name, Object obj,
-      boolean guiOnly)
-  {
-    boolean result = true;
-    boolean addMenuBarChecked = guiMenuBar.getState();
-    boolean addToolBarChecked = guiToolBar.getState();
-    boolean swing = swing103.getState() || swing11x.getState();
-
-    try
-    {
-      if (!guiOnly)
-        fw.write("import java.applet.*;" + newLine);
-
-      if (obj != jdk102)
-        fw.write("import java.awt.event.*;" + newLine);
-
-      fw.write("import java.awt.*;" + newLine);
-
-      if (swing)
-      {
-        fw.write("import java.net.*;" + newLine);
-
-        if (swing103.getState())
-        {
-          fw.write("import com.sun.java.swing.*;" + newLine);
-
-          if (addMenuBarChecked)
-          {
-            /*
-             * Swing 1.0.3 JFileChooser placed in the "preview" package.
-             */
-            fw.write("import com.sun.java.swing.preview.*;" + newLine);
-          }
-
-        }
-        else
-          fw.write("import javax.swing.*;" + newLine);
+        fw.write("import javax.swing.*;" + newLine);
       }
 
-      if (guiOnly)
-        fw.write(newLine + "public class " + name + " {" + newLine);
-      else
-      {
-        if (swing)
-          fw.write(newLine + "public class " + name + " extends JApplet {"
-              + newLine);
-        else
-          fw.write(
-              newLine + "public class " + name + " extends Applet {" + newLine);
-      }
-
+      fw.write(newLine + "public class " + name + " {" + newLine);
       fw.write(newLine + " public static void main(String args[]) {" + newLine);
-
-      if (!guiOnly)
-      {
-        fw.write("  " + name + " app = new " + name + "();" + newLine);
-        fw.write("  app.init();" + newLine + "  app.start();" + newLine + " }"
-            + newLine);
-        fw.write(newLine + " public void init() {" + newLine);
-        fw.write("  AppletContext ac = null;" + newLine);
-        fw.write("  try{ac = getAppletContext();}" + newLine);
-        fw.write("  catch(NullPointerException npe){}" + newLine);
-        fw.write("  new " + name + "Frame(ac);" + newLine);
-      }
-      else
-        fw.write("  new " + name + "Frame();" + newLine);
-
+      fw.write("  new " + name + "Frame();" + newLine);
       fw.write(" }" + newLine);
       fw.write("}" + newLine);
 
@@ -682,7 +413,7 @@ public class SkeletonFrame extends Frame
       else
         fw.write(newLine + "class " + name + "Frame extends Frame ");
 
-      if (addMenuBarChecked && obj != jdk102)
+      if (addMenuBarChecked)
         fw.write("implements ActionListener {" + newLine);
       else
         fw.write("{" + newLine);
@@ -699,19 +430,8 @@ public class SkeletonFrame extends Frame
         }
       }
 
-      if (!guiOnly)
-      {
-        fw.write(" private AppletContext ac;" + newLine);
-        fw.write(newLine + " public " + name + "Frame(AppletContext ac) {"
-            + newLine);
-      }
-      else
-        fw.write(newLine + " public " + name + "Frame() {" + newLine);
-
+      fw.write(newLine + " public " + name + "Frame() {" + newLine);
       fw.write("  super();" + newLine);
-
-      if (!guiOnly)
-        fw.write("  this.ac = ac;" + newLine);
 
       if (swing && addMenuBarChecked)
       {
@@ -725,15 +445,10 @@ public class SkeletonFrame extends Frame
             + newLine);
         fw.write("  Container cp = getContentPane();" + newLine);
         fw.write(newLine);
-        
+
         if (addMenuBarChecked)
         {
-          swingImageDefsTemplate = readTemplate(
-              hybrid.getState() ? "templates/SwingHybridImageDefs"
-                  : "templates/SwingImageDefs");
-          swingImageDefsTemplate = hybrid.getState()
-              ? swingImageDefsTemplate.replaceAll("~name~", name)
-              : swingImageDefsTemplate;
+          swingImageDefsTemplate = readTemplate("templates/SwingImageDefs");
           swingCommonActionsTemplate = readTemplate(
               "templates/SwingCommonActions");
           swingCommonActionsTemplate = swingCommonActionsTemplate
@@ -757,113 +472,32 @@ public class SkeletonFrame extends Frame
       if (addMenuBarChecked)
         addMenuComponents(fw);
 
-      if (obj == jdk102)
-      {
-        fw.write(newLine + "  /* Size the frame */" + newLine);
-        fw.write("  resize(400,400);" + newLine);
-        fw.write(newLine + "  /* Center the frame */" + newLine);
-        fw.write(
-            "  Dimension screenDim = Toolkit.getDefaultToolkit().getScreenSize();"
-                + newLine);
-        fw.write("  Rectangle frameDim = bounds();" + newLine);
-        fw.write(
-            "  move((screenDim.width - frameDim.width) / 2,(screenDim.height - frameDim.height) / 2);"
-                + newLine);
-        fw.write(newLine + "  /* Show the frame */" + newLine);
-        fw.write("  show();" + newLine + " }" + newLine);
-        fw.write(
-            newLine + " public boolean handleEvent(Event evt) {" + newLine);
-        fw.write("  if (evt.id == Event.WINDOW_DESTROY) {" + newLine);
+      if (addMenuBarChecked)
+        addActionListeners(fw);
 
-        if (!guiOnly)
-          fw.write("   dispose(); if (ac == null) System.exit(0);" + newLine);
-        else
-          fw.write("   dispose(); System.exit(0);" + newLine);
+      fw.write(newLine + "  /* Add the window listener */" + newLine);
+      fw.write("  addWindowListener(new WindowAdapter() {" + newLine);
+      fw.write("   public void windowClosing(WindowEvent evt) {" + newLine);
+      fw.write("    dispose(); System.exit(0);}});" + newLine);
 
-        fw.write("  }" + newLine + "  return super.handleEvent(evt);" + newLine
-            + " }" + newLine);
-
-        if (addMenuBarChecked)
-        {
-          fw.write(newLine + " public boolean action(Event evt, Object obj) {"
+      fw.write(newLine + "  /* Size the frame */" + newLine);
+      fw.write("  setSize(400,400);" + newLine);
+      fw.write(newLine + "  /* Center the frame */" + newLine);
+      fw.write(
+          "  Dimension screenDim = Toolkit.getDefaultToolkit().getScreenSize();"
               + newLine);
-          fw.write("  if (evt.target == fileOpen || evt.target == fileSave)"
+      fw.write("  Rectangle frameDim = getBounds();" + newLine);
+      fw.write(
+          "  setLocation((screenDim.width - frameDim.width) / 2,(screenDim.height - frameDim.height) / 2);"
               + newLine);
-          fw.write("  {" + newLine);
-          fw.write(
-              "   FileDialog fd = new FileDialog(this,evt.target == fileOpen ? \"Open\" : \"Save\","
-                  + newLine);
-          fw.write(
-              "    evt.target == fileOpen ? FileDialog.LOAD : FileDialog.SAVE);"
-                  + newLine);
-          fw.write(newLine + "   fd.show();" + newLine);
-          fw.write(newLine + "   String file = fd.getFile();" + newLine);
-          fw.write(newLine + "   if (file != null)" + newLine);
-          fw.write("   {" + newLine);
-          fw.write("    /* Your code here */" + newLine);
-          fw.write("   }" + newLine);
-          fw.write("  }" + newLine);
-          fw.write("  else if (evt.target == fileExit)" + newLine);
-          fw.write("  {" + newLine);
-          fw.write("   dispose();" + newLine);
+      fw.write(newLine + "  /* Show the frame */" + newLine);
+      fw.write("  setVisible(true);" + newLine);
+      fw.write(" }" + newLine);
 
-          if (!guiOnly)
-          {
-            fw.write("   if (ac == null) System.exit(0);" + newLine);
-          }
-          else
-          {
-            fw.write("   System.exit(0);" + newLine);
-          }
+      if (addMenuBarChecked)
+        addActionPerformed(fw);
 
-          fw.write("  }" + newLine);
-          fw.write("  else if (evt.target == editCut);" + newLine);
-          fw.write("  else if (evt.target == editCopy);" + newLine);
-          fw.write("  else if (evt.target == editPaste);" + newLine);
-          fw.write("  else if (evt.target == helpAbout)" + newLine);
-          fw.write("  {" + newLine);
-          addHelpAboutCode(fw);
-          fw.write("  }" + newLine);
-          fw.write(newLine + "  return true;" + newLine);
-          fw.write(" }" + newLine);
-        }
-
-        fw.write("}" + newLine);
-      }
-      else
-      {
-        if (addMenuBarChecked)
-          addActionListeners(fw);
-
-        fw.write(newLine + "  /* Add the window listener */" + newLine);
-        fw.write("  addWindowListener(new WindowAdapter() {" + newLine);
-        fw.write("   public void windowClosing(WindowEvent evt) {" + newLine);
-
-        if (!guiOnly)
-          fw.write("    dispose(); if (" + name
-              + "Frame.this.ac == null) System.exit(0);}});" + newLine);
-        else
-          fw.write("    dispose(); System.exit(0);}});" + newLine);
-
-        fw.write(newLine + "  /* Size the frame */" + newLine);
-        fw.write("  setSize(400,400);" + newLine);
-        fw.write(newLine + "  /* Center the frame */" + newLine);
-        fw.write(
-            "  Dimension screenDim = Toolkit.getDefaultToolkit().getScreenSize();"
-                + newLine);
-        fw.write("  Rectangle frameDim = getBounds();" + newLine);
-        fw.write(
-            "  setLocation((screenDim.width - frameDim.width) / 2,(screenDim.height - frameDim.height) / 2);"
-                + newLine);
-        fw.write(newLine + "  /* Show the frame */" + newLine);
-        fw.write("  setVisible(true);" + newLine);
-        fw.write(" }" + newLine);
-
-        if (addMenuBarChecked)
-          addActionPerformed(fw);
-
-        fw.write("}" + newLine);
-      }
+      fw.write("}" + newLine);
     }
     catch (IOException ioe)
     {
@@ -917,7 +551,7 @@ public class SkeletonFrame extends Frame
 
   public void addActionListeners(FileWriter fw) throws IOException
   {
-    boolean swing = swing103.getState() || swing11x.getState();
+    boolean swing = swingComponent.getState();
 
     fw.write(newLine + "  /* Add the action listeners */" + newLine);
     fw.write("  editCut.addActionListener(this);" + newLine);
@@ -948,7 +582,7 @@ public class SkeletonFrame extends Frame
 
   public void addActionPerformed(FileWriter fw) throws IOException
   {
-    boolean swing = swing103.getState() || swing11x.getState();
+    boolean swing = swingComponent.getState();
 
     fw.write(
         newLine + " public void actionPerformed(ActionEvent evt) {" + newLine);
@@ -1007,14 +641,7 @@ public class SkeletonFrame extends Frame
       fw.write("    obj == fileOpen ? FileDialog.LOAD : FileDialog.SAVE);"
           + newLine);
 
-      if (jdk102.getState())
-      {
-        fw.write(newLine + "   fd.show();" + newLine);
-      }
-      else
-      {
-        fw.write(newLine + "   fd.setVisible(true);" + newLine);
-      }
+      fw.write(newLine + "   fd.setVisible(true);" + newLine);
 
       fw.write(newLine + "   String file = fd.getFile();" + newLine);
       fw.write(newLine + "   if (file != null)" + newLine);
@@ -1067,8 +694,7 @@ public class SkeletonFrame extends Frame
   private void addHelpAboutCode(FileWriter fw) throws IOException
   {
     /* Read the message box template */
-    String messageBoxTemplate = readTemplate(
-        jdk102.getState() ? "templates/MessageBox102" : "templates/MessageBox");
+    String messageBoxTemplate = readTemplate("templates/MessageBox");
 
     fw.write("    String message[] = new String[3];" + newLine);
     fw.write("    message[0] = \"<Application Name>\";" + newLine);
@@ -1153,11 +779,7 @@ public class SkeletonFrame extends Frame
       fw.write(" private JButton tbOpen = new JButton();" + newLine);
       fw.write(" private JButton tbSave = new JButton();" + newLine);
       fw.write(" private JButton tbAbout = new JButton();" + newLine);
-
-      if (!applet.getState())
-      {
-        fw.write(" private JButton tbExit = new JButton();" + newLine);
-      }
+      fw.write(" private JButton tbExit = new JButton();" + newLine);
     }
 
     fw.write(" private JMenuBar mb = new JMenuBar();" + newLine);
@@ -1171,13 +793,8 @@ public class SkeletonFrame extends Frame
         " private JMenuItem fileOpen = new JMenuItem(\"Open...\");" + newLine);
     fw.write(
         " private JMenuItem fileSave = new JMenuItem(\"Save...\");" + newLine);
-
-    if (!applet.getState())
-    {
-      fw.write(
-          " private JMenuItem fileExit = new JMenuItem(\"Exit\");" + newLine);
-    }
-
+    fw.write(
+        " private JMenuItem fileExit = new JMenuItem(\"Exit\");" + newLine);
     fw.write(" private JMenuItem editCut = new JMenuItem(\"Cut\");" + newLine);
     fw.write(
         " private JMenuItem editCopy = new JMenuItem(\"Copy\");" + newLine);
@@ -1198,16 +815,6 @@ public class SkeletonFrame extends Frame
 
       String swingStatusBarTemplate = readTemplate("templates/SwingStatusBar");
 
-      /*
-       * Ensure the import statements have the proper package naming convention
-       * depending on the Swing version.
-       */
-      if (swing103.getState())
-      {
-        swingStatusBarTemplate = swingStatusBarTemplate.replaceAll("javax",
-            "com.sun.java");
-      }
-
       createSource(swingStatusBarTemplate, pathName + "StatusBar.java");
     }
 
@@ -1223,55 +830,23 @@ public class SkeletonFrame extends Frame
 
   private void addToolBarComponents(FileWriter fw) throws IOException
   {
-    if (jdk13x.getState())
-    {
-      fw.write(newLine + "  /* Add actions to toolbar buttons */" + newLine);
-      fw.write("  tbOpen.setAction(openAction);" + newLine);
-      fw.write("  tbSave.setAction(saveAction);" + newLine);
+    fw.write(newLine + "  /* Add actions to toolbar buttons */" + newLine);
+    fw.write("  tbOpen.setAction(openAction);" + newLine);
+    fw.write("  tbSave.setAction(saveAction);" + newLine);
+    fw.write("  tbExit.setAction(exitAction);" + newLine);
+    fw.write("  tbAbout.setAction(aboutAction);" + newLine);
 
-      if (!applet.getState())
-      {
-        fw.write("  tbExit.setAction(exitAction);" + newLine);
-      }
-
-      fw.write("  tbAbout.setAction(aboutAction);" + newLine);
-
-      fw.write(newLine + "  /* Add items to the toolbar */" + newLine);
-      fw.write("  jtb.add(tbOpen);" + newLine);
-      fw.write("  jtb.add(tbSave);" + newLine);
-
-      if (!applet.getState())
-      {
-        fw.write("  jtb.add(tbExit);" + newLine);
-      }
-
-      fw.write("  jtb.addSeparator();" + newLine);
-      fw.write("  jtb.add(tbAbout);" + newLine);
-    }
-    else
-    {
-      fw.write(newLine + "  /* Add items to the toolbar */" + newLine);
-      fw.write("  jtb.add(openAction);" + newLine);
-      fw.write("  jtb.add(saveAction);" + newLine);
-
-      if (!applet.getState())
-      {
-        fw.write("  jtb.add(exitAction);" + newLine);
-      }
-
-      fw.write("  jtb.addSeparator();" + newLine);
-      fw.write("  jtb.add(aboutAction);" + newLine);
-    }
+    fw.write(newLine + "  /* Add items to the toolbar */" + newLine);
+    fw.write("  jtb.add(tbOpen);" + newLine);
+    fw.write("  jtb.add(tbSave);" + newLine);
+    fw.write("  jtb.add(tbExit);" + newLine);
+    fw.write("  jtb.addSeparator();" + newLine);
+    fw.write("  jtb.add(tbAbout);" + newLine);
 
     fw.write(newLine + "  /* Set tooltip text */" + newLine);
     fw.write("  tbOpen.setToolTipText(\"Open\");" + newLine);
     fw.write("  tbSave.setToolTipText(\"Save\");" + newLine);
-
-    if (!applet.getState())
-    {
-      fw.write("  tbExit.setToolTipText(\"Exit\");" + newLine);
-    }
-
+    fw.write("  tbExit.setToolTipText(\"Exit\");" + newLine);
     fw.write("  tbAbout.setToolTipText(\"About\");" + newLine);
 
     fw.write(newLine + "  /* Add toolbar to frame */" + newLine);
@@ -1283,38 +858,15 @@ public class SkeletonFrame extends Frame
 
   private void addMenuComponents(FileWriter fw) throws IOException
   {
-    boolean swing = swing103.getState() || swing11x.getState();
+    boolean swing = swingComponent.getState();
 
     if (swing)
     {
-      if (jdk13x.getState())
-      {
-        fw.write(newLine + "  /* Set menu item actions */" + newLine);
-        fw.write("  fileOpen.setAction(openAction);" + newLine);
-        fw.write("  fileSave.setAction(saveAction);" + newLine);
-
-        if (!applet.getState())
-        {
-          fw.write("  fileExit.setAction(exitAction);" + newLine);
-        }
-
-        fw.write("  helpAbout.setAction(aboutAction);" + newLine);
-      }
-      else
-      {
-        fw.write(newLine + "  /* Set menu item actions */" + newLine);
-        fw.write("  fileOpen = file.add(openAction);" + newLine);
-        fw.write("  file.addSeparator();" + newLine);
-        fw.write("  fileSave = file.add(saveAction);" + newLine);
-
-        if (!applet.getState())
-        {
-          fw.write("  file.addSeparator();" + newLine);
-          fw.write("  fileExit = file.add(exitAction);" + newLine);
-        }
-
-        fw.write("  helpAbout = help.add(aboutAction);" + newLine);
-      }
+      fw.write(newLine + "  /* Set menu item actions */" + newLine);
+      fw.write("  fileOpen.setAction(openAction);" + newLine);
+      fw.write("  fileSave.setAction(saveAction);" + newLine);
+      fw.write("  fileExit.setAction(exitAction);" + newLine);
+      fw.write("  helpAbout.setAction(aboutAction);" + newLine);
     }
 
     fw.write(newLine + "  /* Add menu items to menus */" + newLine);
@@ -1338,20 +890,12 @@ public class SkeletonFrame extends Frame
       fw.write("  view.add(status);" + newLine);
     }
 
-    if (!swing || (swing && jdk13x.getState()))
-    {
-      fw.write("  file.add(fileOpen);" + newLine);
-      fw.write("  file.add(separator);" + newLine);
-      fw.write("  file.add(fileSave);" + newLine);
-
-      if (!applet.getState())
-      {
-        fw.write("  file.add(separator);" + newLine);
-        fw.write("  file.add(fileExit);" + newLine);
-      }
-
-      fw.write("  help.add(helpAbout);" + newLine);
-    }
+    fw.write("  file.add(fileOpen);" + newLine);
+    fw.write("  file.add(separator);" + newLine);
+    fw.write("  file.add(fileSave);" + newLine);
+    fw.write("  file.add(separator);" + newLine);
+    fw.write("  file.add(fileExit);" + newLine);
+    fw.write("  help.add(helpAbout);" + newLine);
 
     if (swing)
     {
@@ -1365,12 +909,7 @@ public class SkeletonFrame extends Frame
       fw.write("   */" + newLine);
       fw.write("  fileOpen.setText(\"Open...\");" + newLine);
       fw.write("  fileSave.setText(\"Save...\");" + newLine);
-
-      if (!applet.getState())
-      {
-        fw.write("  fileExit.setText(\"Exit\");" + newLine);
-      }
-
+      fw.write("  fileExit.setText(\"Exit\");" + newLine);
       fw.write("  helpAbout.setText(\"About...\");" + newLine);
     }
 

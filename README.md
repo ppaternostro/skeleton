@@ -1,5 +1,5 @@
 # skeleton
-A skeleton code generator for Java applets and applications.
+A skeleton code generator for Java applications.
 
 ## Building
 
