@@ -1,23 +1,11 @@
 package com.pasquasoft.tools.skeleton;
 
-import java.awt.Button;
-import java.awt.Checkbox;
-import java.awt.CheckboxGroup;
-import java.awt.FileDialog;
 import java.awt.FlowLayout;
-import java.awt.Frame;
 import java.awt.GridLayout;
-import java.awt.Label;
-import java.awt.Panel;
-import java.awt.TextComponent;
-import java.awt.TextField;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
-import java.awt.event.TextEvent;
-import java.awt.event.TextListener;
-import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -31,38 +19,51 @@ import java.util.Enumeration;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
-public class SkeletonFrame extends Frame
-    implements ActionListener, TextListener, ItemListener
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+public class SkeletonFrame extends JFrame
+    implements ActionListener, ItemListener, DocumentListener
 {
   /**
    * Generated serial version UID.
    */
   private static final long serialVersionUID = 8274052989693345948L;
 
-  private Panel panel1 = new Panel();
-  private Panel panel3 = new Panel();
-  private Panel panel4 = new Panel();
-  private Panel panel4a = new Panel();
-  private Panel panel5 = new Panel();
+  private JPanel panel1 = new JPanel();
+  private JPanel panel3 = new JPanel();
+  private JPanel panel4 = new JPanel();
+  private JPanel panel4a = new JPanel();
+  private JPanel panel5 = new JPanel();
 
-  private TextField fileName = new TextField(30);
+  private JTextField fileName = new JTextField(30);
 
-  private CheckboxGroup programType = new CheckboxGroup();
-  private Checkbox console = new Checkbox("Console", programType, true);
-  private Checkbox gui = new Checkbox("GUI", programType, false);
+  private ButtonGroup programType = new ButtonGroup();
+  private JRadioButton console = new JRadioButton("Console", true);
+  private JRadioButton gui = new JRadioButton("GUI", false);
 
-  private Checkbox guiMenuBar = new Checkbox("Add menu bar", false);
-  private Checkbox guiToolBar = new Checkbox("Add tool bar", false);
-  private Checkbox guiStatusBar = new Checkbox("Add status bar", false);
+  private JCheckBox guiMenuBar = new JCheckBox("Add menu bar", false);
+  private JCheckBox guiToolBar = new JCheckBox("Add tool bar", false);
+  private JCheckBox guiStatusBar = new JCheckBox("Add status bar", false);
 
-  private CheckboxGroup componentType = new CheckboxGroup();
-  private Checkbox awt = new Checkbox("AWT", componentType, true);
-  private Checkbox swingComponent = new Checkbox("Swing", componentType, false);
+  private ButtonGroup componentType = new ButtonGroup();
+  private JRadioButton awt = new JRadioButton("AWT", true);
+  private JRadioButton swingComponent = new JRadioButton("Swing", false);
 
-  private Button generate = new Button("Generate");
-  private Button close = new Button(" Close  ");
-  private Button about = new Button("About...");
-  private Button open = new Button("...");
+  private JButton generate = new JButton("Generate");
+  private JButton close = new JButton(" Close  ");
+  private JButton about = new JButton("About...");
+  private JButton open = new JButton("...");
 
   private String newLine = System.getProperty("line.separator");
   private String swingCommonActionsTemplate;
@@ -82,6 +83,12 @@ public class SkeletonFrame extends Frame
     panel4a.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
     panel5.setLayout(new FlowLayout());
 
+    /* Group the check boxes */
+    programType.add(console);
+    programType.add(gui);
+    componentType.add(awt);
+    componentType.add(swingComponent);
+
     /* Disable components */
     guiMenuBar.setEnabled(false);
     guiToolBar.setEnabled(false);
@@ -90,16 +97,16 @@ public class SkeletonFrame extends Frame
     fileName.setEnabled(false);
 
     /* Add components to panels */
-    panel1.add(new Label("Java Source File Name:"));
+    panel1.add(new JLabel("Java Source File Name:"));
     panel1.add(fileName);
     panel1.add(open);
-    panel3.add(new Label("Component Type:"));
+    panel3.add(new JLabel("Component Type:"));
     panel3.add(awt);
     panel3.add(swingComponent);
-    panel4.add(new Label("Program Type:"));
+    panel4.add(new JLabel("Program Type:"));
     panel4.add(console);
     panel4.add(gui);
-    panel4a.add(new Label("Miscellaneous Options:"));
+    panel4a.add(new JLabel("Miscellaneous Options:"));
     panel4a.add(guiMenuBar);
     panel4a.add(guiToolBar);
     panel4a.add(guiStatusBar);
@@ -115,19 +122,13 @@ public class SkeletonFrame extends Frame
     add(panel5);
 
     /* Add the listeners */
-    addWindowListener(new WindowAdapter() {
-      public void windowClosing(WindowEvent evt)
-      {
-        dispose();
-        System.exit(0);
-      }
-    });
+    setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
     generate.addActionListener(this);
     close.addActionListener(this);
     about.addActionListener(this);
     open.addActionListener(this);
-    fileName.addTextListener(this);
+    fileName.getDocument().addDocumentListener(this);
     awt.addItemListener(this);
     swingComponent.addItemListener(this);
     console.addItemListener(this);
@@ -152,11 +153,11 @@ public class SkeletonFrame extends Frame
 
     if (obj == swingComponent)
     {
-      if (!console.getState())
+      if (!console.isSelected())
       {
         guiMenuBar.setEnabled(true);
 
-        if (guiMenuBar.getState())
+        if (guiMenuBar.isSelected())
         {
           guiToolBar.setEnabled(true);
           guiStatusBar.setEnabled(true);
@@ -165,9 +166,9 @@ public class SkeletonFrame extends Frame
     }
     else if (obj == guiMenuBar)
     {
-      boolean swing = swingComponent.getState();
+      boolean swing = swingComponent.isSelected();
 
-      if (guiMenuBar.getState())
+      if (guiMenuBar.isSelected())
       {
         if (swing)
         {
@@ -177,8 +178,8 @@ public class SkeletonFrame extends Frame
       }
       else
       {
-        guiToolBar.setState(false);
-        guiStatusBar.setState(false);
+        guiToolBar.setSelected(false);
+        guiStatusBar.setSelected(false);
 
         guiToolBar.setEnabled(false);
         guiStatusBar.setEnabled(false);
@@ -186,21 +187,21 @@ public class SkeletonFrame extends Frame
     }
     else if (obj == awt)
     {
-      if (console.getState())
+      if (console.isSelected())
       {
-        guiMenuBar.setState(false);
-        guiToolBar.setState(false);
-        guiStatusBar.setState(false);
+        guiMenuBar.setSelected(false);
+        guiToolBar.setSelected(false);
+        guiStatusBar.setSelected(false);
 
         guiMenuBar.setEnabled(false);
         guiToolBar.setEnabled(false);
         guiStatusBar.setEnabled(false);
       }
 
-      if (gui.getState())
+      if (gui.isSelected())
       {
-        guiToolBar.setState(false);
-        guiStatusBar.setState(false);
+        guiToolBar.setSelected(false);
+        guiStatusBar.setSelected(false);
 
         guiToolBar.setEnabled(false);
         guiStatusBar.setEnabled(false);
@@ -208,9 +209,9 @@ public class SkeletonFrame extends Frame
     }
     else if (obj == console)
     {
-      guiMenuBar.setState(false);
-      guiToolBar.setState(false);
-      guiStatusBar.setState(false);
+      guiMenuBar.setSelected(false);
+      guiToolBar.setSelected(false);
+      guiStatusBar.setSelected(false);
 
       guiMenuBar.setEnabled(false);
       guiToolBar.setEnabled(false);
@@ -220,23 +221,32 @@ public class SkeletonFrame extends Frame
     {
       guiMenuBar.setEnabled(true);
 
-      if (guiMenuBar.getState())
+      if (guiMenuBar.isSelected())
       {
-        guiStatusBar.setEnabled(!awt.getState());
-        guiToolBar.setEnabled(!awt.getState());
+        guiStatusBar.setEnabled(!awt.isSelected());
+        guiToolBar.setEnabled(!awt.isSelected());
       }
     }
   }
 
-  public void textValueChanged(TextEvent evt)
+  public void insertUpdate(DocumentEvent evt)
   {
-    Object obj = evt.getSource();
+    updateGenerateButton();
+  }
 
-    if (((TextComponent) obj).getText().length() > 0 && !generate.isEnabled())
-      generate.setEnabled(true);
-    else if (((TextComponent) obj).getText().length() == 0
-        && generate.isEnabled())
-      generate.setEnabled(false);
+  public void removeUpdate(DocumentEvent evt)
+  {
+    updateGenerateButton();
+  }
+
+  public void changedUpdate(DocumentEvent evt)
+  {
+    updateGenerateButton();
+  }
+
+  private void updateGenerateButton()
+  {
+    generate.setEnabled(fileName.getText().length() > 0);
   }
 
   public void actionPerformed(ActionEvent evt)
@@ -246,15 +256,21 @@ public class SkeletonFrame extends Frame
 
     if (obj == open)
     {
-      FileDialog fd = new FileDialog(this);
+      JFileChooser chooser = new JFileChooser();
 
-      fd.setVisible(true);
+      chooser.setAcceptAllFileFilterUsed(false);
+      chooser.setFileFilter(new FileNameExtensionFilter("Java Source Files",
+          "java"));
 
-      String name = fd.getFile();
-
-      if (name != null)
+      if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION)
       {
-        fileName.setText(fd.getDirectory() + name);
+        File selectedFile = chooser.getSelectedFile();
+        String path = selectedFile.getAbsolutePath();
+
+        if (!path.endsWith(".java"))
+          path += ".java";
+
+        fileName.setText(path);
       }
     }
     else if (obj == generate)
@@ -264,8 +280,8 @@ public class SkeletonFrame extends Frame
       /* Get the file name */
       String strFileName = fileName.getText();
 
-      /* Check for the .java extension in the file */
-      if (strFileName.indexOf(".java") == -1)
+      /* Ensure the file has a .java extension */
+      if (!strFileName.endsWith(".java"))
         strFileName += ".java";
 
       /* Check if file exists */
@@ -293,7 +309,7 @@ public class SkeletonFrame extends Frame
       try
       {
         /* Get offset of .java extension */
-        int extOffset = strFileName.indexOf(".java");
+        int extOffset = strFileName.lastIndexOf(".java");
 
         /* Get offset of the last file separator */
         int fileOffset = strFileName.lastIndexOf(File.separator);
@@ -312,10 +328,10 @@ public class SkeletonFrame extends Frame
         javaClassFile = new FileWriter(strFileName);
 
         /* Determine what program type to generate */
-        if (console.getState())
+        if (console.isSelected())
           bCreated = generateConsoleApp(javaClassFile,
               strFileName.substring(fileOffset, extOffset));
-        else if (gui.getState())
+        else if (gui.isSelected())
           bCreated = generateGui(javaClassFile,
               strFileName.substring(fileOffset, extOffset));
       }
@@ -387,9 +403,9 @@ public class SkeletonFrame extends Frame
   private boolean generateGui(FileWriter fw, String name)
   {
     boolean result = true;
-    boolean addMenuBarChecked = guiMenuBar.getState();
-    boolean addToolBarChecked = guiToolBar.getState();
-    boolean swing = swingComponent.getState();
+    boolean addMenuBarChecked = guiMenuBar.isSelected();
+    boolean addToolBarChecked = guiToolBar.isSelected();
+    boolean swing = swingComponent.isSelected();
 
     try
     {
@@ -551,7 +567,7 @@ public class SkeletonFrame extends Frame
 
   public void addActionListeners(FileWriter fw) throws IOException
   {
-    boolean swing = swingComponent.getState();
+    boolean swing = swingComponent.isSelected();
 
     fw.write(newLine + "  /* Add the action listeners */" + newLine);
     fw.write("  editCut.addActionListener(this);" + newLine);
@@ -566,12 +582,12 @@ public class SkeletonFrame extends Frame
       fw.write("  helpAbout.addActionListener(this);" + newLine);
     }
 
-    if (guiStatusBar.getState())
+    if (guiStatusBar.isSelected())
     {
       fw.write("  status.addActionListener(this);" + newLine);
     }
 
-    if (guiToolBar.getState())
+    if (guiToolBar.isSelected())
     {
       fw.write("  tool.addActionListener(this);" + newLine);
       fw.write(newLine + "  /* Set the state of the Tool bar menu item */"
@@ -582,7 +598,7 @@ public class SkeletonFrame extends Frame
 
   public void addActionPerformed(FileWriter fw) throws IOException
   {
-    boolean swing = swingComponent.getState();
+    boolean swing = swingComponent.isSelected();
 
     fw.write(
         newLine + " public void actionPerformed(ActionEvent evt) {" + newLine);
@@ -591,7 +607,7 @@ public class SkeletonFrame extends Frame
     fw.write("  else if (obj == editCopy);" + newLine);
     fw.write("  else if (obj == editPaste);" + newLine);
 
-    if (guiToolBar.getState())
+    if (guiToolBar.isSelected())
     {
       fw.write("  else if (obj == tool)" + newLine);
       fw.write("  {" + newLine);
@@ -611,7 +627,7 @@ public class SkeletonFrame extends Frame
       fw.write("  }" + newLine);
     }
 
-    if (guiStatusBar.getState())
+    if (guiStatusBar.isSelected())
     {
       fw.write("  else if (obj == status)" + newLine);
       fw.write("  {" + newLine);
@@ -773,7 +789,7 @@ public class SkeletonFrame extends Frame
 
   private void createSwingMenuComponents(FileWriter fw) throws IOException
   {
-    if (guiToolBar.getState())
+    if (guiToolBar.isSelected())
     {
       fw.write(" private JToolBar jtb = new JToolBar();" + newLine);
       fw.write(" private JButton tbOpen = new JButton();" + newLine);
@@ -804,7 +820,7 @@ public class SkeletonFrame extends Frame
         + newLine);
     fw.write(" private JRadioButtonMenuItem looks[];" + newLine);
 
-    if (guiStatusBar.getState())
+    if (guiStatusBar.isSelected())
     {
       fw.write(" private StatusBar statusBar = new StatusBar(\"Status bar\");"
           + newLine);
@@ -818,7 +834,7 @@ public class SkeletonFrame extends Frame
       createSource(swingStatusBarTemplate, pathName + "StatusBar.java");
     }
 
-    if (guiToolBar.getState())
+    if (guiToolBar.isSelected())
     {
       fw.write(
           " private JCheckBoxMenuItem tool = new JCheckBoxMenuItem(\"Tool Bar\");"
@@ -858,7 +874,7 @@ public class SkeletonFrame extends Frame
 
   private void addMenuComponents(FileWriter fw) throws IOException
   {
-    boolean swing = swingComponent.getState();
+    boolean swing = swingComponent.isSelected();
 
     if (swing)
     {
@@ -879,13 +895,13 @@ public class SkeletonFrame extends Frame
       /* Add the Look & Feel menu item */
       fw.write("  view.add(look);" + newLine);
 
-      if (guiToolBar.getState())
+      if (guiToolBar.isSelected())
       {
         fw.write("  view.add(tool);" + newLine);
       }
     }
 
-    if (guiStatusBar.getState())
+    if (guiStatusBar.isSelected())
     {
       fw.write("  view.add(status);" + newLine);
     }
@@ -921,7 +937,7 @@ public class SkeletonFrame extends Frame
 
     fw.write(newLine + "  /* Set menubar */" + newLine);
 
-    if (awt.getState())
+    if (awt.isSelected())
     {
       fw.write("  setMenuBar(mb);" + newLine);
     }

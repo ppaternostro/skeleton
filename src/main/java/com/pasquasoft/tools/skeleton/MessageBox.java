@@ -1,27 +1,28 @@
 package com.pasquasoft.tools.skeleton;
 
-import java.awt.Button;
-import java.awt.Dialog;
+import java.awt.BorderLayout;
 import java.awt.Frame;
 import java.awt.GridLayout;
-import java.awt.Label;
-import java.awt.Panel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 
-public class MessageBox extends Dialog implements ActionListener
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+public class MessageBox extends JDialog implements ActionListener
 {
   /**
    * Generated serial version UID.
    */
   private static final long serialVersionUID = -8661126293991841909L;
 
-  private Panel panel1 = new Panel();
-  private Panel panel2 = new Panel();
+  private JPanel panel1 = new JPanel();
+  private JPanel panel2 = new JPanel();
 
-  private Button ok = new Button("OK");
+  private JButton ok = new JButton("OK");
 
   public MessageBox(Frame owner, String title, String[] message)
   {
@@ -32,22 +33,17 @@ public class MessageBox extends Dialog implements ActionListener
     panel1.setLayout(new GridLayout(message.length, 1));
 
     /* Add the panels */
-    add("North", panel1);
-    add("South", panel2);
+    getContentPane().add(panel1, BorderLayout.NORTH);
+    getContentPane().add(panel2, BorderLayout.SOUTH);
 
     /* Add components */
     for (int i = 0; i < message.length; i++)
-      panel1.add(new Label(message[i], Label.CENTER));
+      panel1.add(new JLabel(message[i], SwingConstants.CENTER));
     panel2.add(ok);
 
     /* Add the listeners */
     ok.addActionListener(this);
-    addWindowListener(new WindowAdapter() {
-      public void windowClosing(WindowEvent evt)
-      {
-        dispose();
-      }
-    });
+    setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
     /* Size the dialog */
     pack();
@@ -67,6 +63,6 @@ public class MessageBox extends Dialog implements ActionListener
     Object obj = evt.getSource();
 
     if (obj == ok)
-      dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
+      dispose();
   }
 }
