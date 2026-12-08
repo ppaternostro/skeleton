@@ -7,7 +7,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.WindowEvent;
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -15,9 +14,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.Enumeration;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -39,6 +35,9 @@ public class SkeletonFrame extends JFrame
    * Generated serial version UID.
    */
   private static final long serialVersionUID = 8274052989693345948L;
+
+  private static final String[] IMAGE_RESOURCES = { "images/about.gif",
+      "images/exit.gif", "images/open.gif", "images/save.gif" };
 
   private JPanel panel1 = new JPanel();
   private JPanel panel3 = new JPanel();
@@ -949,16 +948,42 @@ public class SkeletonFrame extends JFrame
 
   private void extractToolBarImages()
   {
-    JarFile jar = null;
+    File imageDir = new File(pathName, "images");
+
+    if (!imageDir.exists())
+      imageDir.mkdirs();
+
+    for (int i = 0; i < IMAGE_RESOURCES.length; i++)
+    {
+      copyImage(IMAGE_RESOURCES[i],
+          new File(pathName, IMAGE_RESOURCES[i]));
+    }
+  }
+
+  private void copyImage(String resourceName, File destination)
+  {
+    if (destination.exists())
+      return;
+
+    InputStream is = null;
+    OutputStream os = null;
 
     try
     {
-      String home = getClass().getProtectionDomain().getCodeSource()
-          .getLocation().getPath();
+      is = SkeletonFrame.class.getResourceAsStream("/" + resourceName);
 
-      jar = new JarFile(home);
+      if (is == null)
+        return;
 
-      createImages(jar);
+      os = new BufferedOutputStream(new FileOutputStream(destination));
+
+      byte[] buffer = new byte[2048];
+      int bytes = -1;
+
+      while ((bytes = is.read(buffer)) != -1)
+      {
+        os.write(buffer, 0, bytes);
+      }
     }
     catch (IOException ioe)
     {
@@ -966,89 +991,26 @@ public class SkeletonFrame extends JFrame
     }
     finally
     {
-      if (jar != null)
+      try
       {
-        try
+        if (is != null)
         {
-          jar.close();
-        }
-        catch (IOException e)
-        {
-          e.printStackTrace();
+          is.close();
         }
       }
-    }
-  }
-
-  private void createImages(JarFile jar)
-  {
-    Enumeration<JarEntry> entries = jar.entries();
-
-    while (entries.hasMoreElements())
-    {
-      JarEntry entry = entries.nextElement();
-      String entryName = entry.getName();
-
-      /* Only interested in the image entries */
-      if (entryName.indexOf("images") != -1)
+      catch (IOException ioe)
       {
-        OutputStream os = null;
-        InputStream is = null;
-        File path = new File(pathName + "/images");
+      }
 
-        /* Create the destination directory if it doesn't exist */
-        if (!path.exists())
+      try
+      {
+        if (os != null)
         {
-          path.mkdir();
+          os.close();
         }
-
-        try
-        {
-          File dest = new File(pathName, entryName);
-
-          if (!dest.exists())
-          {
-            byte[] buffer = new byte[2048];
-
-            is = new BufferedInputStream(jar.getInputStream(entry));
-            os = new BufferedOutputStream(new FileOutputStream(dest));
-
-            int bytes = -1;
-
-            while ((bytes = is.read(buffer)) != -1)
-            {
-              os.write(buffer, 0, bytes);
-            }
-          }
-        }
-        catch (IOException ioe)
-        {
-          ioe.printStackTrace();
-        }
-        finally
-        {
-          try
-          {
-            if (is != null)
-            {
-              is.close();
-            }
-          }
-          catch (IOException ioe)
-          {
-          }
-
-          try
-          {
-            if (os != null)
-            {
-              os.close();
-            }
-          }
-          catch (IOException ioe)
-          {
-          }
-        }
+      }
+      catch (IOException ioe)
+      {
       }
     }
   }
