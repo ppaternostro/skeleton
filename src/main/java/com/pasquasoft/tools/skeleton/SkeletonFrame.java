@@ -24,6 +24,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
@@ -303,7 +304,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     }
     else if (obj == generate)
     {
-      boolean bCreated = false;
+      boolean created = false;
 
       /* Get the file name */
       String strFileName = fileName.getText();
@@ -321,17 +322,17 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
         if (file.exists())
         {
-          String message[] = new String[1];
-          message[0] = strFileName + " file already exists!";
-          new MessageBox(this, "Skeleton", message);
+          String message = strFileName + " already exists!";
+          JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
           return;
         }
       }
       catch (SecurityException se)
       {
-        String message[] = new String[1];
-        message[0] = "Security violation creating " + strFileName + " !";
-        new MessageBox(this, "Skeleton", message);
+        String message[] = new String[2];
+        message[0] = "Security violation creating " + strFileName;
+        message[1] = se.getMessage();
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
         return;
       }
 
@@ -360,19 +361,19 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         /* Determine what program type to generate */
         if (console.isSelected())
         {
-          bCreated = generateConsoleApp(javaClassFile, strFileName.substring(fileOffset, extOffset));
+          created = generateConsoleApp(javaClassFile, strFileName.substring(fileOffset, extOffset));
         }
         else if (gui.isSelected())
         {
-          bCreated = generateGui(javaClassFile, strFileName.substring(fileOffset, extOffset));
+          created = generateGui(javaClassFile, strFileName.substring(fileOffset, extOffset));
         }
       }
       catch (Throwable th)
       {
         String message[] = new String[2];
-        message[0] = "Problem encountered creating " + strFileName + " file!";
+        message[0] = "Problem encountered creating " + strFileName;
         message[1] = th.getMessage();
-        new MessageBox(this, "Skeleton", message);
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
       }
       finally
       {
@@ -387,11 +388,10 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         {
         }
 
-        if (bCreated)
+        if (created)
         {
-          String message[] = new String[1];
-          message[0] = "Java source file " + strFileName + " was successfully created!";
-          new MessageBox(this, "Skeleton", message);
+          String message = "Java source file " + strFileName + " was successfully created!";
+          JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
         }
       }
     }
@@ -404,7 +404,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       String message[] = new String[2];
       message[0] = "Skeleton Application";
       message[1] = "A Java 'Skeleton' Code Generator";
-      new MessageBox(this, "About Skeleton", message);
+      JOptionPane.showMessageDialog(this, message, "About Skeleton", JOptionPane.INFORMATION_MESSAGE);
     }
   }
 
@@ -424,9 +424,10 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     {
       result = false;
 
-      String message[] = new String[1];
-      message[0] = "Problem encountered writing to " + name + ".java file!";
-      new MessageBox(this, "Skeleton", message);
+      String message[] = new String[2];
+      message[0] = "Problem encountered writing to file " + name;
+      message[1] = ioe.getMessage();
+      JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     return result;
@@ -557,9 +558,10 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     {
       result = false;
 
-      String message[] = new String[1];
-      message[0] = "Problem encountered writing to " + name + ".java file!";
-      new MessageBox(this, "Skeleton", message);
+      String message[] = new String[2];
+      message[0] = "Problem encountered writing to file " + name;
+      message[1] = ioe.getMessage();
+      JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     return result;
@@ -732,7 +734,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write("    String message[] = new String[3];" + newLine);
     fw.write("    message[0] = \"<Application Name>\";" + newLine);
     fw.write("    message[1] = \"<Author Name>\";" + newLine);
-    fw.write("    message[2] = \"Copyright � 20XX-20XX\";" + newLine);
+    fw.write("    message[2] = \"Copyright © 20XX-20XX\";" + newLine);
     fw.write("    new MessageBox(this, \"About\", message);" + newLine);
 
     createSource(messageBoxTemplate, pathName + "MessageBox.java");
