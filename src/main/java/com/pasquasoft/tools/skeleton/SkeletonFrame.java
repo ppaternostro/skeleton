@@ -26,8 +26,10 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 
 import javax.imageio.ImageIO;
+import javax.lang.model.SourceVersion;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -310,6 +312,37 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     generate.setEnabled(fileName.getText().length() > 0);
   }
 
+  private String ensureJavaExtension(String path)
+  {
+    if (path.toLowerCase(Locale.ROOT).endsWith(".java"))
+    {
+      return path.substring(0, path.length() - ".java".length()) + ".java";
+    }
+
+    return path + ".java";
+  }
+
+  private boolean isValidJavaClassName(String name)
+  {
+    if (!SourceVersion.isIdentifier(name) || SourceVersion.isKeyword(name))
+    {
+      return false;
+    }
+
+    /* These restricted identifiers cannot be used as type names */
+    switch (name)
+    {
+      case "var":
+      case "yield":
+      case "record":
+      case "sealed":
+      case "permits":
+        return false;
+      default:
+        return true;
+    }
+  }
+
   @Override
   public void actionPerformed(ActionEvent evt)
   {
@@ -327,12 +360,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         File selectedFile = chooser.getSelectedFile();
         String path = selectedFile.getAbsolutePath();
 
-        if (!path.endsWith(".java"))
-        {
-          path += ".java";
-        }
-
-        fileName.setText(path);
+        fileName.setText(ensureJavaExtension(path));
       }
     }
     else if (obj == generate)
@@ -340,19 +368,22 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       boolean created = false;
 
       /* Get the file name */
-      String strFileName = fileName.getText();
+      String strFileName = ensureJavaExtension(fileName.getText());
+      File file = new File(strFileName);
+      String baseName = file.getName();
+      String className = baseName.substring(0, baseName.length() - ".java".length());
 
-      /* Ensure the file has a .java extension */
-      if (!strFileName.endsWith(".java"))
+      /* Ensure the file name is a valid Java class name */
+      if (!isValidJavaClassName(className))
       {
-        strFileName += ".java";
+        String message = "\"" + className + "\" is not a valid Java class name.";
+        JOptionPane.showMessageDialog(this, message, "Invalid Class Name", JOptionPane.ERROR_MESSAGE);
+        return;
       }
 
       /* Check if file exists */
       try
       {
-        File file = new File(strFileName);
-
         if (file.exists())
         {
           String message = strFileName + " already exists!";
@@ -372,38 +403,24 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       /* Generate the source and create the file only when generation succeeds */
       try
       {
-        /* Get offset of .java extension */
-        int extOffset = strFileName.lastIndexOf(".java");
-
-        /* Get offset of the last file separator */
-        int fileOffset = strFileName.lastIndexOf(File.separator);
-
-        /*
-         * Add one to the offset. This will either set the offset past the file
-         * separator if a path was included in the file name or it will set the
-         * offset to zero if a path was not included in the file name since the
-         * return from the lastIndexOf() method will be -1.
-         */
-        fileOffset++;
-
         /* Save the path name */
-        pathName = strFileName.substring(0, fileOffset);
+        pathName = file.getAbsoluteFile().getParent() + File.separator;
 
         StringWriter source = new StringWriter();
 
         /* Determine what program type to generate */
         if (console.isSelected())
         {
-          created = generateConsoleApp(source, strFileName.substring(fileOffset, extOffset));
+          created = generateConsoleApp(source, className);
         }
         else if (gui.isSelected())
         {
-          created = generateGui(source, strFileName.substring(fileOffset, extOffset));
+          created = generateGui(source, className);
         }
 
         if (created)
         {
-          writeSourceFile(source.toString(), new File(strFileName), false);
+          writeSourceFile(source.toString(), file, false);
 
           String message = "Java source file " + strFileName + " was successfully created!";
           JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
