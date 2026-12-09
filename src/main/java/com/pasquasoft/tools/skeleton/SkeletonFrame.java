@@ -91,7 +91,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         }
       }
     }
-    catch (Throwable th)
+    catch (Exception ex)
     {
       // No blood, no foul
     }
@@ -114,7 +114,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     guiToolBar.setEnabled(false);
     guiStatusBar.setEnabled(false);
     generate.setEnabled(false);
-    fileName.setEnabled(false);
+    fileName.setEditable(false);
 
     /* Add components to panels */
     componentTypePanel.add(awt);
