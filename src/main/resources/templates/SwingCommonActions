@@ -1,5 +1,5 @@
   /* Create actions for common menu and tool bar items */
-  Action openAction = new AbstractAction("", new ImageIcon(openUrl))
+  Action openAction = new AbstractAction("", ~open~)
   {
     public void actionPerformed(ActionEvent evt)
     {
@@ -19,7 +19,7 @@
     }
   };
 
-  Action saveAction = new AbstractAction("", new ImageIcon(saveUrl))
+  Action saveAction = new AbstractAction("", ~save~)
   {
     public void actionPerformed(ActionEvent evt)
     {
@@ -39,7 +39,7 @@
     }
   };
     
-  Action aboutAction = new AbstractAction("", new ImageIcon(aboutUrl))
+  Action aboutAction = new AbstractAction("", ~about~)
   {
     public void actionPerformed(ActionEvent evt)
     {

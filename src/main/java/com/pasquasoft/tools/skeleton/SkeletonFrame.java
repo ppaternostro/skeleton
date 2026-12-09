@@ -531,13 +531,31 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
         if (addMenuBarChecked)
         {
-          swingImageDefsTemplate = readTemplate("templates/SwingImageDefs");
+          if (addToolBarChecked)
+          {
+            swingImageDefsTemplate = readTemplate("templates/SwingImageDefs");
+          }
+
           swingCommonActionsTemplate = readTemplate("templates/SwingCommonActions");
           swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~name~", name + "Frame");
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~open~",
+              addToolBarChecked ? "new ImageIcon(openUrl)" : "null");
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~save~",
+              addToolBarChecked ? "new ImageIcon(saveUrl)" : "null");
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~about~",
+              addToolBarChecked ? "new ImageIcon(aboutUrl)" : "null");
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~exit~",
+              addToolBarChecked ? "new ImageIcon(exitUrl)" : "null");
           swingExitActionTemplate = readTemplate("templates/SwingExitAction");
           swingExitActionTemplate = swingExitActionTemplate.replaceAll("~name~", name + "Frame");
+          swingExitActionTemplate = swingExitActionTemplate.replaceAll("~exit~",
+              addToolBarChecked ? "new ImageIcon(exitUrl)" : "null");
 
-          fw.write(swingImageDefsTemplate);
+          if (addToolBarChecked)
+          {
+            fw.write(swingImageDefsTemplate);
+          }
+
           fw.write(swingCommonActionsTemplate);
           fw.write(swingExitActionTemplate);
 

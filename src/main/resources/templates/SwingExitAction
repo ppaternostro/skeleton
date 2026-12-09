@@ -1,4 +1,4 @@
-  Action exitAction = new AbstractAction("", new ImageIcon(exitUrl))
+  Action exitAction = new AbstractAction("", ~exit~)
   {
     public void actionPerformed(ActionEvent evt)
     {
