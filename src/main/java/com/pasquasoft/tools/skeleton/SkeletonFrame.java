@@ -561,18 +561,18 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
           }
 
           swingCommonActionsTemplate = readTemplate("templates/SwingCommonActions");
-          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~name~", name + "Frame");
-          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~open~",
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replace("~name~", name + "Frame");
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replace("~open~",
               addToolBarChecked ? "new ImageIcon(openUrl)" : "null");
-          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~save~",
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replace("~save~",
               addToolBarChecked ? "new ImageIcon(saveUrl)" : "null");
-          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~about~",
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replace("~about~",
               addToolBarChecked ? "new ImageIcon(aboutUrl)" : "null");
-          swingCommonActionsTemplate = swingCommonActionsTemplate.replaceAll("~exit~",
+          swingCommonActionsTemplate = swingCommonActionsTemplate.replace("~exit~",
               addToolBarChecked ? "new ImageIcon(exitUrl)" : "null");
           swingExitActionTemplate = readTemplate("templates/SwingExitAction");
-          swingExitActionTemplate = swingExitActionTemplate.replaceAll("~name~", name + "Frame");
-          swingExitActionTemplate = swingExitActionTemplate.replaceAll("~exit~",
+          swingExitActionTemplate = swingExitActionTemplate.replace("~name~", name + "Frame");
+          swingExitActionTemplate = swingExitActionTemplate.replace("~exit~",
               addToolBarChecked ? "new ImageIcon(exitUrl)" : "null");
 
           if (addToolBarChecked)
@@ -864,20 +864,15 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
   private String readTemplate(String template) throws IOException
   {
-    InputStream is = ClassLoader.getSystemResourceAsStream(template);
-    String result = "";
-
-    byte[] bytes = new byte[2048];
-    int length;
-
-    while ((length = is.read(bytes)) != -1)
+    try (InputStream is = SkeletonFrame.class.getResourceAsStream("/" + template))
     {
-      result += new String(bytes, 0, length);
+      if (is == null)
+      {
+        throw new IOException("Template not found: " + template);
+      }
+
+      return new String(is.readAllBytes(), StandardCharsets.UTF_8);
     }
-
-    is.close();
-
-    return result;
   }
 
   private void createAWTMenuComponents(Writer fw) throws IOException
