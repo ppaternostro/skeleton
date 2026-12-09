@@ -157,16 +157,6 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     /* Set menu bar */
     setJMenuBar(mb);
 
-    /* Determine selected look and feel and ensure it's applied */
-    for (JRadioButtonMenuItem item : looks)
-    {
-      if (item.isSelected())
-      {
-        item.doClick();
-        break;
-      }
-    }
-
     /* Set the layouts */
     setLayout(new GridBagLayout());
     componentTypePanel.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 0));
@@ -239,6 +229,16 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
     /* Allow the frame to be resized and maximized */
     setResizable(true);
+
+    /* Determine selected look and feel and ensure it's applied */
+    for (JRadioButtonMenuItem item : looks)
+    {
+      if (item.isSelected())
+      {
+        item.doClick();
+        break;
+      }
+    }
 
     /* Set frame visible */
     setVisible(true);
