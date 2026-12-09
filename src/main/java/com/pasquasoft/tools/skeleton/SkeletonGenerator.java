@@ -292,7 +292,7 @@ public final class SkeletonGenerator
     fw.write("   /* Your code here */" + NEW_LINE);
     fw.write("  }" + NEW_LINE);
 
-    if (config.addToolBar())
+    if (swing && config.addToolBar())
     {
       fw.write("  else if (obj == tool)" + NEW_LINE);
       fw.write("  {" + NEW_LINE);
@@ -312,7 +312,7 @@ public final class SkeletonGenerator
       fw.write("  }" + NEW_LINE);
     }
 
-    if (config.addStatusBar())
+    if (swing && config.addStatusBar())
     {
       fw.write("  else if (obj == status)" + NEW_LINE);
       fw.write("  {" + NEW_LINE);
@@ -509,7 +509,7 @@ public final class SkeletonGenerator
       }
     }
 
-    if (config.addStatusBar())
+    if (swing && config.addStatusBar())
     {
       fw.write("  view.add(status);" + NEW_LINE);
     }

@@ -5,6 +5,7 @@ import static com.pasquasoft.tools.skeleton.GeneratorConfig.ComponentType.SWING;
 import static com.pasquasoft.tools.skeleton.GeneratorConfig.ProgramType.CONSOLE;
 import static com.pasquasoft.tools.skeleton.GeneratorConfig.ProgramType.GUI;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
@@ -126,6 +127,31 @@ class SkeletonGeneratorTest
 
     assertTrue(project.mainSource().contains("class A$BFrame"));
     assertTrue(project.mainSource().contains("new A$BFrame();"));
+  }
+
+  @Test
+  void ignoresSwingOnlyOptionsForAwt() throws Exception
+  {
+    GeneratorConfig config = new GeneratorConfig("Hello", GUI, AWT, true, true, true);
+
+    assertFalse(config.addToolBar());
+    assertFalse(config.addStatusBar());
+
+    GeneratedProject project = generator.generate(config);
+
+    assertFalse(project.mainSource().contains("JToolBar"));
+    assertFalse(project.mainSource().contains("statusBar"));
+    assertTrue(project.imageResources().isEmpty());
+  }
+
+  @Test
+  void consoleIgnoresGuiOptions()
+  {
+    GeneratorConfig config = new GeneratorConfig("Hello", CONSOLE, SWING, true, true, true);
+
+    assertFalse(config.addMenuBar());
+    assertFalse(config.addToolBar());
+    assertFalse(config.addStatusBar());
   }
 
   private static Path goldenDirectory(String name) throws URISyntaxException
