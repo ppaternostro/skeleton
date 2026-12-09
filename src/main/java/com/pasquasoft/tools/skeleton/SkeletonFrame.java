@@ -318,6 +318,8 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     }
     else if (obj == generate)
     {
+      boolean overwrite = false;
+
       /* Get the file name */
       String strFileName = JavaSourceName.ensureExtension(fileName.getText());
       File file = new File(strFileName);
@@ -332,14 +334,20 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         return;
       }
 
-      /* Check if file exists */
+      /* Confirm replacing an existing file */
       try
       {
         if (file.exists())
         {
-          String message = strFileName + " already exists!";
-          JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
-          return;
+          int answer = JOptionPane.showConfirmDialog(this, strFileName + " already exists. Overwrite it?", "File Exists",
+              JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+          if (answer != JOptionPane.YES_OPTION)
+          {
+            return;
+          }
+
+          overwrite = true;
         }
       }
       catch (SecurityException se)
@@ -361,7 +369,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
         GeneratedProject project = generator.generate(config);
 
-        writeProject(project, file);
+        writeProject(project, file, overwrite);
 
         String message = "Java source file " + strFileName + " was successfully created!";
         JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
@@ -387,7 +395,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     }
   }
 
-  private void writeProject(GeneratedProject project, File mainFile) throws IOException
+  private void writeProject(GeneratedProject project, File mainFile, boolean overwrite) throws IOException
   {
     File outputDirectory = mainFile.getAbsoluteFile().getParentFile();
 
@@ -399,7 +407,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       SourceFiles.write(source.getValue(), new File(outputDirectory, source.getKey()), true);
     }
 
-    SourceFiles.write(project.mainSource(), mainFile, false);
+    SourceFiles.write(project.mainSource(), mainFile, overwrite);
   }
 
   private void confirmAuxiliaryOverwrites(GeneratedProject project, File outputDirectory) throws IOException
