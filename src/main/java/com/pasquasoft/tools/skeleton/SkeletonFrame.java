@@ -330,7 +330,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       if (!JavaSourceName.isValidClassName(className))
       {
         String message = "\"" + className + "\" is not a valid Java class name.";
-        JOptionPane.showMessageDialog(this, message, "Invalid Class Name", JOptionPane.ERROR_MESSAGE);
+        MessageDialog.showMessageDialog(this, message, "Invalid Class Name", JOptionPane.ERROR_MESSAGE);
         return;
       }
 
@@ -339,7 +339,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       {
         if (file.exists())
         {
-          int answer = JOptionPane.showConfirmDialog(this, strFileName + " already exists. Overwrite it?",
+          int answer = MessageDialog.showConfirmDialog(this, strFileName + " already exists. Overwrite it?",
               "File Exists", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
           if (answer != JOptionPane.YES_OPTION)
@@ -355,7 +355,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         String message[] = new String[2];
         message[0] = "Security violation creating " + strFileName;
         message[1] = se.getMessage();
-        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+        MessageDialog.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
         return;
       }
 
@@ -374,14 +374,14 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         writeProject(project, file, overwrite);
 
         String message = "Java source file " + strFileName + " was successfully created!";
-        JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
+        MessageDialog.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
       }
       catch (Exception ex)
       {
         String message[] = new String[2];
         message[0] = "Problem encountered creating " + strFileName;
         message[1] = ex.getMessage();
-        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+        MessageDialog.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
       }
     }
     else if (obj == close)
@@ -393,7 +393,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       String message[] = new String[2];
       message[0] = "Skeleton Application";
       message[1] = "A Java 'Skeleton' Code Generator";
-      JOptionPane.showMessageDialog(this, message, "About Skeleton", JOptionPane.INFORMATION_MESSAGE);
+      MessageDialog.showMessageDialog(this, message, "About Skeleton", JOptionPane.INFORMATION_MESSAGE);
     }
   }
 
@@ -420,7 +420,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
       if (file.exists())
       {
-        int answer = JOptionPane.showConfirmDialog(this, file + " already exists. Overwrite it?", "File Exists",
+        int answer = MessageDialog.showConfirmDialog(this, file + " already exists. Overwrite it?", "File Exists",
             JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
         if (answer != JOptionPane.YES_OPTION)
