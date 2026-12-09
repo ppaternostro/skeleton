@@ -5,11 +5,13 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Taskbar;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -17,7 +19,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URL;
 
+import javax.imageio.ImageIO;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -76,6 +80,30 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
   {
     super(title);
 
+    try
+    {
+      URL url = SkeletonFrame.class.getResource("/images/skeleton.png");
+      BufferedImage image = ImageIO.read(url);
+
+      // Windows and Linux window icon
+      setIconImage(image);
+
+      // macOS application Dock icon
+      if (Taskbar.isTaskbarSupported())
+      {
+        Taskbar taskbar = Taskbar.getTaskbar();
+
+        if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE))
+        {
+          taskbar.setIconImage(image);
+        }
+      }
+    }
+    catch (Throwable th)
+    {
+      // No blood, no foul
+    }
+
     /* Set the layouts */
     setLayout(new GridBagLayout());
     componentTypePanel.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 0));
@@ -83,7 +111,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     optionsPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 0));
     buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 0));
 
-    /* Group the check boxes */
+    /* Group the radio buttons */
     programType.add(console);
     programType.add(gui);
     componentType.add(awt);
