@@ -1,6 +1,10 @@
 # skeleton
 A skeleton code generator for Java applications.
 
+## Requirements
+
+Java 21 or later is required. The Maven wrapper downloads the required Maven version automatically.
+
 ## Building
 
 The project uses Maven and follows the standard Maven directory layout.
