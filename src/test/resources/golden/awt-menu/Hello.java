@@ -12,7 +12,6 @@ class HelloFrame extends Frame implements ActionListener {
  private MenuBar mb = new MenuBar();
  private Menu file = new Menu("File");
  private Menu edit = new Menu("Edit");
- private Menu view = new Menu("View");
  private Menu help = new Menu("Help");
  private MenuItem fileOpen = new MenuItem("Open...");
  private MenuItem fileSave = new MenuItem("Save...");
@@ -39,7 +38,6 @@ class HelloFrame extends Frame implements ActionListener {
   /* Add menus to menubar */
   mb.add(file);
   mb.add(edit);
-  mb.add(view);
   mb.add(help);
 
   /* Set menubar */
@@ -74,9 +72,15 @@ class HelloFrame extends Frame implements ActionListener {
  public void actionPerformed(ActionEvent evt) {
   Object obj = evt.getSource();
 
-  if (obj == editCut);
-  else if (obj == editCopy);
-  else if (obj == editPaste);
+  if (obj == editCut) {
+   /* Your code here */
+  }
+  else if (obj == editCopy) {
+   /* Your code here */
+  }
+  else if (obj == editPaste) {
+   /* Your code here */
+  }
   else if (obj == fileOpen || obj == fileSave)
   {
    FileDialog fd = new FileDialog(this,obj == fileOpen ? "Open" : "Save",

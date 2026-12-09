@@ -271,7 +271,7 @@ public final class SkeletonGenerator
     {
       fw.write("  tool.addActionListener(this);" + NEW_LINE);
       fw.write(NEW_LINE + "  /* Set the state of the Tool bar menu item */" + NEW_LINE);
-      fw.write("  tool.setState(true);" + NEW_LINE);
+      fw.write("  tool.setSelected(true);" + NEW_LINE);
     }
   }
 
@@ -282,9 +282,15 @@ public final class SkeletonGenerator
 
     fw.write(NEW_LINE + " public void actionPerformed(ActionEvent evt) {" + NEW_LINE);
     fw.write("  Object obj = evt.getSource();" + NEW_LINE);
-    fw.write(NEW_LINE + "  if (obj == editCut);" + NEW_LINE);
-    fw.write("  else if (obj == editCopy);" + NEW_LINE);
-    fw.write("  else if (obj == editPaste);" + NEW_LINE);
+    fw.write(NEW_LINE + "  if (obj == editCut) {" + NEW_LINE);
+    fw.write("   /* Your code here */" + NEW_LINE);
+    fw.write("  }" + NEW_LINE);
+    fw.write("  else if (obj == editCopy) {" + NEW_LINE);
+    fw.write("   /* Your code here */" + NEW_LINE);
+    fw.write("  }" + NEW_LINE);
+    fw.write("  else if (obj == editPaste) {" + NEW_LINE);
+    fw.write("   /* Your code here */" + NEW_LINE);
+    fw.write("  }" + NEW_LINE);
 
     if (config.addToolBar())
     {
@@ -292,7 +298,7 @@ public final class SkeletonGenerator
       fw.write("  {" + NEW_LINE);
       fw.write("   Container cp = getContentPane();" + NEW_LINE);
       fw.write(NEW_LINE);
-      fw.write("   if (tool.getState())" + NEW_LINE);
+      fw.write("   if (tool.isSelected())" + NEW_LINE);
       fw.write("   {" + NEW_LINE);
       fw.write("    cp.add(BorderLayout.NORTH, jtb);" + NEW_LINE);
       fw.write("   }" + NEW_LINE);
@@ -312,7 +318,7 @@ public final class SkeletonGenerator
       fw.write("  {" + NEW_LINE);
       fw.write("   Container cp = getContentPane();" + NEW_LINE);
       fw.write(NEW_LINE);
-      fw.write("   if (status.getState())" + NEW_LINE);
+      fw.write("   if (status.isSelected())" + NEW_LINE);
       fw.write("   {" + NEW_LINE);
       fw.write("    cp.add(BorderLayout.SOUTH, statusBar);" + NEW_LINE);
       fw.write("   }" + NEW_LINE);
@@ -365,10 +371,10 @@ public final class SkeletonGenerator
       fw.write("    UIManager.setLookAndFeel(((AbstractButton) obj).getActionCommand());" + NEW_LINE);
       fw.write("    SwingUtilities.updateComponentTreeUI(this);" + NEW_LINE);
       fw.write("   }" + NEW_LINE);
-      fw.write("   catch (final Throwable th)" + NEW_LINE);
+      fw.write("   catch (final Exception ex)" + NEW_LINE);
       fw.write("   {" + NEW_LINE);
       fw.write(
-          "    JOptionPane.showMessageDialog(this, th.getMessage(), \"Error\", JOptionPane.ERROR_MESSAGE);" + NEW_LINE);
+          "    JOptionPane.showMessageDialog(this, ex.getMessage(), \"Error\", JOptionPane.ERROR_MESSAGE);" + NEW_LINE);
       fw.write("   }" + NEW_LINE);
       fw.write("  }" + NEW_LINE);
     }
@@ -392,7 +398,6 @@ public final class SkeletonGenerator
     fw.write(" private MenuBar mb = new MenuBar();" + NEW_LINE);
     fw.write(" private Menu file = new Menu(\"File\");" + NEW_LINE);
     fw.write(" private Menu edit = new Menu(\"Edit\");" + NEW_LINE);
-    fw.write(" private Menu view = new Menu(\"View\");" + NEW_LINE);
     fw.write(" private Menu help = new Menu(\"Help\");" + NEW_LINE);
     fw.write(" private MenuItem fileOpen = new MenuItem(\"Open...\");" + NEW_LINE);
     fw.write(" private MenuItem fileSave = new MenuItem(\"Save...\");" + NEW_LINE);
@@ -543,7 +548,12 @@ public final class SkeletonGenerator
     fw.write(NEW_LINE + "  /* Add menus to menubar */" + NEW_LINE);
     fw.write("  mb.add(file);" + NEW_LINE);
     fw.write("  mb.add(edit);" + NEW_LINE);
-    fw.write("  mb.add(view);" + NEW_LINE);
+
+    if (swing)
+    {
+      fw.write("  mb.add(view);" + NEW_LINE);
+    }
+
     fw.write("  mb.add(help);" + NEW_LINE);
 
     fw.write(NEW_LINE + "  /* Set menubar */" + NEW_LINE);

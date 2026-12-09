@@ -213,7 +213,7 @@ class HelloFrame extends JFrame implements ActionListener {
   tool.addActionListener(this);
 
   /* Set the state of the Tool bar menu item */
-  tool.setState(true);
+  tool.setSelected(true);
 
   /* Add the window listener */
   addWindowListener(new WindowAdapter() {
@@ -235,14 +235,20 @@ class HelloFrame extends JFrame implements ActionListener {
  public void actionPerformed(ActionEvent evt) {
   Object obj = evt.getSource();
 
-  if (obj == editCut);
-  else if (obj == editCopy);
-  else if (obj == editPaste);
+  if (obj == editCut) {
+   /* Your code here */
+  }
+  else if (obj == editCopy) {
+   /* Your code here */
+  }
+  else if (obj == editPaste) {
+   /* Your code here */
+  }
   else if (obj == tool)
   {
    Container cp = getContentPane();
 
-   if (tool.getState())
+   if (tool.isSelected())
    {
     cp.add(BorderLayout.NORTH, jtb);
    }
@@ -258,7 +264,7 @@ class HelloFrame extends JFrame implements ActionListener {
   {
    Container cp = getContentPane();
 
-   if (status.getState())
+   if (status.isSelected())
    {
     cp.add(BorderLayout.SOUTH, statusBar);
    }
@@ -281,9 +287,9 @@ class HelloFrame extends JFrame implements ActionListener {
     UIManager.setLookAndFeel(((AbstractButton) obj).getActionCommand());
     SwingUtilities.updateComponentTreeUI(this);
    }
-   catch (final Throwable th)
+   catch (final Exception ex)
    {
-    JOptionPane.showMessageDialog(this, th.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
    }
   }
  }
