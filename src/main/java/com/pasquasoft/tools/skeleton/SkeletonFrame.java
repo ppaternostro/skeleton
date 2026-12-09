@@ -481,7 +481,20 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
       fw.write(newLine + "public class " + name + " {" + newLine);
       fw.write(newLine + " public static void main(String args[]) {" + newLine);
-      fw.write("  new " + name + "Frame();" + newLine);
+
+      if (swing)
+      {
+        fw.write("  SwingUtilities.invokeLater(new Runnable() {" + newLine);
+        fw.write("   public void run() {" + newLine);
+        fw.write("    new " + name + "Frame();" + newLine);
+        fw.write("   }" + newLine);
+        fw.write("  });" + newLine);
+      }
+      else
+      {
+        fw.write("  new " + name + "Frame();" + newLine);
+      }
+
       fw.write(" }" + newLine);
       fw.write("}" + newLine);
 
