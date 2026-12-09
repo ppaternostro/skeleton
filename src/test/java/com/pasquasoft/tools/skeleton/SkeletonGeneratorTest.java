@@ -41,8 +41,7 @@ class SkeletonGeneratorTest
 
   static Stream<Arguments> configurations()
   {
-    return Stream.of(
-        arguments("console", new GeneratorConfig("Hello", CONSOLE, AWT, false, false, false)),
+    return Stream.of(arguments("console", new GeneratorConfig("Hello", CONSOLE, AWT, false, false, false)),
         arguments("awt-nomenu", new GeneratorConfig("Hello", GUI, AWT, false, false, false)),
         arguments("awt-menu", new GeneratorConfig("Hello", GUI, AWT, true, false, false)),
         arguments("swing-nomenu", new GeneratorConfig("Hello", GUI, SWING, false, false, false)),
@@ -65,8 +64,7 @@ class SkeletonGeneratorTest
 
     try (Stream<Path> files = Files.list(golden))
     {
-      files.map(file -> file.getFileName().toString())
-          .filter(file -> file.endsWith(".java") && !file.equals(MAIN_FILE))
+      files.map(file -> file.getFileName().toString()).filter(file -> file.endsWith(".java") && !file.equals(MAIN_FILE))
           .forEach(expectedAuxiliarySources::add);
     }
 

@@ -339,8 +339,8 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       {
         if (file.exists())
         {
-          int answer = JOptionPane.showConfirmDialog(this, strFileName + " already exists. Overwrite it?", "File Exists",
-              JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+          int answer = JOptionPane.showConfirmDialog(this, strFileName + " already exists. Overwrite it?",
+              "File Exists", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
           if (answer != JOptionPane.YES_OPTION)
           {
@@ -359,7 +359,9 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         return;
       }
 
-      /* Generate the source and create the files only when generation succeeds */
+      /*
+       * Generate the source and create the files only when generation succeeds
+       */
       try
       {
         GeneratorConfig config = new GeneratorConfig(className,
