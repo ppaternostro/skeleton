@@ -672,12 +672,15 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       fw.write("  helpAbout.addActionListener(this);" + newLine);
     }
 
-    if (guiStatusBar.isSelected())
+    if (swing && guiStatusBar.isSelected())
     {
       fw.write("  status.addActionListener(this);" + newLine);
+      fw.write(newLine + "  /* Show the status bar */" + newLine);
+      fw.write("  cp.add(BorderLayout.SOUTH, statusBar);" + newLine);
+      fw.write("  status.setSelected(true);" + newLine);
     }
 
-    if (guiToolBar.isSelected())
+    if (swing && guiToolBar.isSelected())
     {
       fw.write("  tool.addActionListener(this);" + newLine);
       fw.write(newLine + "  /* Set the state of the Tool bar menu item */" + newLine);
