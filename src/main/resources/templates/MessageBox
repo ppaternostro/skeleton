@@ -38,7 +38,10 @@ public class MessageBox extends Dialog implements ActionListener
 
     /* Add components */
     for (int i = 0; i < message.length; i++)
+    {
       panel1.add(new Label(message[i], Label.CENTER));
+    }
+    
     panel2.add(ok);
 
     /* Add the listeners */
@@ -72,6 +75,8 @@ public class MessageBox extends Dialog implements ActionListener
     Object obj = evt.getSource();
 
     if (obj == ok)
+    {
       dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
+    }
   }
 }
