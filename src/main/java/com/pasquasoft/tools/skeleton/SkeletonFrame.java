@@ -19,18 +19,25 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
+import java.util.prefs.Preferences;
 
 import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -41,6 +48,8 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
    * Generated serial version UID.
    */
   private static final long serialVersionUID = 8274052989693345948L;
+
+  private static final String LOOK_AND_FEEL = "laf";
 
   private JPanel componentTypePanel = new JPanel();
   private JPanel programTypePanel = new JPanel();
@@ -65,6 +74,17 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
   private JButton close = new JButton(" Close  ");
   private JButton about = new JButton("About...");
   private JButton open = new JButton("...");
+
+  private JMenuBar mb = new JMenuBar();
+
+  private JMenu view = new JMenu("View");
+  private JMenu look = new JMenu("Look & Feel");
+
+  private ButtonGroup looksGroup = new ButtonGroup();
+
+  private JRadioButtonMenuItem looks[];
+
+  private Preferences prefs;
 
   private final SkeletonGenerator generator = new SkeletonGenerator();
 
@@ -94,6 +114,57 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     catch (Exception ex)
     {
       // No blood, no foul
+    }
+
+    prefs = Preferences.userNodeForPackage(SkeletonFrame.class);
+
+    UIManager.LookAndFeelInfo[] installedLooks = UIManager.getInstalledLookAndFeels();
+
+    looks = new JRadioButtonMenuItem[installedLooks.length];
+
+    String defaultLaf = UIManager.getLookAndFeel().getName();
+
+    defaultLaf = prefs.get(LOOK_AND_FEEL, defaultLaf);
+
+    /*
+     * Create menu items, add action listener, set the action command to the
+     * Look and Feel class name, set selected menu item, and add to Look and
+     * Feel menu and group.
+     */
+    for (int i = 0; i < looks.length; i++)
+    {
+      String installedLaf = installedLooks[i].getName();
+
+      looks[i] = new JRadioButtonMenuItem(installedLaf);
+      looks[i].addActionListener(this);
+      looks[i].setActionCommand(installedLooks[i].getClassName());
+
+      if (installedLaf.equals(defaultLaf))
+      {
+        looks[i].setSelected(true);
+      }
+
+      looksGroup.add(looks[i]);
+      look.add(looks[i]);
+    }
+
+    /* Add items to the menu */
+    view.add(look);
+
+    /* Add menu to menu bar */
+    mb.add(view);
+
+    /* Set menu bar */
+    setJMenuBar(mb);
+
+    /* Determine selected look and feel and ensure it's applied */
+    for (JRadioButtonMenuItem item : looks)
+    {
+      if (item.isSelected())
+      {
+        item.doClick();
+        break;
+      }
     }
 
     /* Set the layouts */
@@ -394,6 +465,25 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
       message[0] = "Skeleton Application";
       message[1] = "A Java 'Skeleton' Code Generator";
       MessageDialog.showMessageDialog(this, message, "About Skeleton", JOptionPane.INFORMATION_MESSAGE);
+    }
+    else if (obj instanceof JRadioButtonMenuItem)
+    {
+      try
+      {
+        /*
+         * The radio button menu item's action command was set to the associated
+         * Look and Feel class name in the constructor.
+         */
+        AbstractButton ab = ((AbstractButton) obj);
+        UIManager.setLookAndFeel(ab.getActionCommand());
+        prefs.put(LOOK_AND_FEEL, ab.getText());
+        prefs.flush();
+        SwingUtilities.updateComponentTreeUI(SkeletonFrame.this);
+      }
+      catch (final Throwable th)
+      {
+        MessageDialog.showMessageDialog(SkeletonFrame.this, th.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+      }
     }
   }
 
