@@ -15,11 +15,17 @@ import java.awt.image.BufferedImage;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.StringWriter;
+import java.io.Writer;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import javax.imageio.ImageIO;
 import javax.swing.ButtonGroup;
@@ -307,7 +313,6 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
   @Override
   public void actionPerformed(ActionEvent evt)
   {
-    FileWriter javaClassFile = null;
     Object obj = evt.getSource();
 
     if (obj == open)
@@ -364,7 +369,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         return;
       }
 
-      /* Create the file */
+      /* Generate the source and create the file only when generation succeeds */
       try
       {
         /* Get offset of .java extension */
@@ -384,16 +389,24 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         /* Save the path name */
         pathName = strFileName.substring(0, fileOffset);
 
-        javaClassFile = new FileWriter(strFileName);
+        StringWriter source = new StringWriter();
 
         /* Determine what program type to generate */
         if (console.isSelected())
         {
-          created = generateConsoleApp(javaClassFile, strFileName.substring(fileOffset, extOffset));
+          created = generateConsoleApp(source, strFileName.substring(fileOffset, extOffset));
         }
         else if (gui.isSelected())
         {
-          created = generateGui(javaClassFile, strFileName.substring(fileOffset, extOffset));
+          created = generateGui(source, strFileName.substring(fileOffset, extOffset));
+        }
+
+        if (created)
+        {
+          writeSourceFile(source.toString(), new File(strFileName), false);
+
+          String message = "Java source file " + strFileName + " was successfully created!";
+          JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
         }
       }
       catch (Throwable th)
@@ -402,25 +415,6 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         message[0] = "Problem encountered creating " + strFileName;
         message[1] = th.getMessage();
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
-      }
-      finally
-      {
-        try
-        {
-          if (javaClassFile != null)
-          {
-            javaClassFile.close();
-          }
-        }
-        catch (IOException ioe)
-        {
-        }
-
-        if (created)
-        {
-          String message = "Java source file " + strFileName + " was successfully created!";
-          JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
-        }
       }
     }
     else if (obj == close)
@@ -436,7 +430,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     }
   }
 
-  private boolean generateConsoleApp(FileWriter fw, String name)
+  private boolean generateConsoleApp(Writer fw, String name)
   {
     boolean result = true;
 
@@ -461,7 +455,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     return result;
   }
 
-  private boolean generateGui(FileWriter fw, String name)
+  private boolean generateGui(Writer fw, String name)
   {
     boolean result = true;
     boolean addMenuBarChecked = guiMenuBar.isSelected();
@@ -626,7 +620,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     return result;
   }
 
-  public void addLookAndFeelCode(FileWriter fw) throws IOException
+  public void addLookAndFeelCode(Writer fw) throws IOException
   {
     fw.write(newLine);
     fw.write("  UIManager.LookAndFeelInfo[] installedLooks = UIManager .getInstalledLookAndFeels();" + newLine);
@@ -655,7 +649,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write("  }" + newLine);
   }
 
-  public void addActionListeners(FileWriter fw) throws IOException
+  public void addActionListeners(Writer fw) throws IOException
   {
     boolean swing = swingComponent.isSelected();
 
@@ -688,7 +682,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     }
   }
 
-  public void addActionPerformed(FileWriter fw) throws IOException
+  public void addActionPerformed(Writer fw) throws IOException
   {
     boolean swing = swingComponent.isSelected();
 
@@ -788,7 +782,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write(" }" + newLine);
   }
 
-  private void addHelpAboutCode(FileWriter fw) throws IOException
+  private void addHelpAboutCode(Writer fw) throws IOException
   {
     /* Read the message box template */
     String messageBoxTemplate = readTemplate("templates/MessageBox");
@@ -804,28 +798,50 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
   private void createSource(String template, String fileName) throws IOException
   {
-    FileWriter source = null;
+    File file = new File(fileName);
+
+    if (file.exists())
+    {
+      int answer = JOptionPane.showConfirmDialog(this, fileName + " already exists. Overwrite it?", "File Exists",
+          JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+      if (answer != JOptionPane.YES_OPTION)
+      {
+        throw new IOException("Generation cancelled because " + fileName + " already exists.");
+      }
+    }
+
+    writeSourceFile(template, file, true);
+  }
+
+  private void writeSourceFile(String source, File file, boolean overwrite) throws IOException
+  {
+    Path target = file.toPath();
+    Path temp = Files.createTempFile(target.toAbsolutePath().getParent(), ".skeleton-", ".tmp");
 
     try
     {
-      /* Create the source file */
-      source = new FileWriter(fileName);
+      Files.writeString(temp, source, StandardCharsets.UTF_8);
 
-      source.write(template);
+      if (overwrite)
+      {
+        try
+        {
+          Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        }
+        catch (AtomicMoveNotSupportedException amnse)
+        {
+          Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+      }
+      else
+      {
+        Files.move(temp, target);
+      }
     }
     finally
     {
-      try
-      {
-        if (source != null)
-        {
-          source.close();
-        }
-      }
-      catch (IOException ioe)
-      {
-        // eat to ensure original exception propagates
-      }
+      Files.deleteIfExists(temp);
     }
   }
 
@@ -847,7 +863,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     return result;
   }
 
-  private void createAWTMenuComponents(FileWriter fw) throws IOException
+  private void createAWTMenuComponents(Writer fw) throws IOException
   {
     fw.write(" private MenuBar mb = new MenuBar();" + newLine);
     fw.write(" private Menu file = new Menu(\"File\");" + newLine);
@@ -864,7 +880,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write(" private MenuItem helpAbout = new MenuItem(\"About...\");" + newLine);
   }
 
-  private void createSwingMenuComponents(FileWriter fw) throws IOException
+  private void createSwingMenuComponents(Writer fw) throws IOException
   {
     if (guiToolBar.isSelected())
     {
@@ -910,7 +926,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write(" private ButtonGroup looksGroup = new ButtonGroup();" + newLine);
   }
 
-  private void addToolBarComponents(FileWriter fw) throws IOException
+  private void addToolBarComponents(Writer fw) throws IOException
   {
     fw.write(newLine + "  /* Add actions to toolbar buttons */" + newLine);
     fw.write("  tbOpen.setAction(openAction);" + newLine);
@@ -938,7 +954,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write("  jtb.setFloatable(false);" + newLine);
   }
 
-  private void addMenuComponents(FileWriter fw) throws IOException
+  private void addMenuComponents(Writer fw) throws IOException
   {
     boolean swing = swingComponent.isSelected();
 
