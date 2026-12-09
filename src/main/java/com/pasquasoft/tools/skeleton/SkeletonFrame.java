@@ -82,7 +82,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
 
     try
     {
-      URL url = SkeletonFrame.class.getResource("/images/skeleton.png");
+      URL url = ClassLoader.getSystemResource("images/skeleton.png");
       BufferedImage image = ImageIO.read(url);
 
       // Windows and Linux window icon
