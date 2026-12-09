@@ -889,7 +889,6 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write(" private Menu help = new Menu(\"Help\");" + newLine);
     fw.write(" private MenuItem fileOpen = new MenuItem(\"Open...\");" + newLine);
     fw.write(" private MenuItem fileSave = new MenuItem(\"Save...\");" + newLine);
-    fw.write(" private MenuItem separator = new MenuItem(\"-\");" + newLine);
     fw.write(" private MenuItem fileExit = new MenuItem(\"Exit\");" + newLine);
     fw.write(" private MenuItem editCut = new MenuItem(\"Cut\");" + newLine);
     fw.write(" private MenuItem editCopy = new MenuItem(\"Copy\");" + newLine);
@@ -914,7 +913,6 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     fw.write(" private JMenu view = new JMenu(\"View\");" + newLine);
     fw.write(" private JMenu look = new JMenu(\"Look & Feel\");" + newLine);
     fw.write(" private JMenu help = new JMenu(\"Help\");" + newLine);
-    fw.write(" private JSeparator separator = new JSeparator();" + newLine);
     fw.write(" private JMenuItem fileOpen = new JMenuItem(\"Open...\");" + newLine);
     fw.write(" private JMenuItem fileSave = new JMenuItem(\"Save...\");" + newLine);
     fw.write(" private JMenuItem fileExit = new JMenuItem(\"Exit\");" + newLine);
@@ -1006,9 +1004,20 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
     }
 
     fw.write("  file.add(fileOpen);" + newLine);
-    fw.write("  file.add(separator);" + newLine);
-    fw.write("  file.add(fileSave);" + newLine);
-    fw.write("  file.add(separator);" + newLine);
+
+    if (swing)
+    {
+      fw.write("  file.addSeparator();" + newLine);
+      fw.write("  file.add(fileSave);" + newLine);
+      fw.write("  file.addSeparator();" + newLine);
+    }
+    else
+    {
+      fw.write("  file.add(new MenuItem(\"-\"));" + newLine);
+      fw.write("  file.add(fileSave);" + newLine);
+      fw.write("  file.add(new MenuItem(\"-\"));" + newLine);
+    }
+
     fw.write("  file.add(fileExit);" + newLine);
     fw.write("  help.add(helpAbout);" + newLine);
 
