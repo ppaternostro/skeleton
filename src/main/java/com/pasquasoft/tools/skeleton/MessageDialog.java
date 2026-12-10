@@ -35,7 +35,7 @@ final class MessageDialog
     return JOptionPane.showConfirmDialog(parent, createMessageComponent(message), title, optionType, messageType);
   }
 
-  private static JScrollPane createMessageComponent(Object message)
+  static JScrollPane createMessageComponent(Object message)
   {
     String text = messageText(message);
     JTextArea textArea = new JTextArea(text);
@@ -70,7 +70,16 @@ final class MessageDialog
       background = UIManager.getColor("Panel.background");
     }
 
-    return background != null ? background : textArea.getBackground();
+    if (background == null)
+    {
+      background = textArea.getBackground();
+    }
+
+    /*
+     * Synth-based look and feels (for example Nimbus) ignore UIResource
+     * background colors when painting text areas, so use a plain copy.
+     */
+    return background != null ? new Color(background.getRGB()) : null;
   }
 
   private static String messageText(Object message)
