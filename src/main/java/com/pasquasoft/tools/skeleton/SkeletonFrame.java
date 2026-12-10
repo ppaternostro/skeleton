@@ -445,7 +445,7 @@ public class SkeletonFrame extends JFrame implements ActionListener, ItemListene
         writeProject(project, file, overwrite);
 
         String message = "Java source file " + strFileName + " was successfully created!";
-        MessageDialog.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
+        MessageDialog.showMessageDialog(this, message, "File Created", JOptionPane.INFORMATION_MESSAGE);
       }
       catch (Exception ex)
       {
