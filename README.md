@@ -9,6 +9,10 @@ I recently decided to dust off the code and modernize it a bit. Well, quite a bi
 
 The utility's original purpose was to provide a quick way to generate Java *skeleton* code. This was before the advent of sophisticated Integrated Development Environments (IDEs) and, of course, AI.
 
+## Code Generation
+
+Before generating code, select a destination folder different from the current folder. Depending on the selected options, this utility may generate multiple source files and an **images** folder. Using a separate destination folder helps keep generated files organized and avoids mixing them with existing files. The utility will prompt you for confirmation before overwriting any existing files.
+
 ## Screenshot (Nimbus Look & Feel)
 
 <img width="722" height="319" alt="Main Window" src="https://github.com/user-attachments/assets/448dad9a-496d-4b31-a18f-4aeeca0535ae" />
